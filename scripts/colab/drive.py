@@ -22,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 COLAB = Path.home() / ".local/bin/colab"
 SESSION = "relapse"
+CLI_STATE = Path.home() / ".config/colab-cli/sessions.json"
+TOKEN_LIFE = 40 * 60    # renew a machine's access token this often; Colab's run out after an hour
 SEND = ["agent", "evals", "train", "sentry_ops", "scripts", "tests", "pyproject.toml", "uv.lock",
         "data/raw/bfcl", "data/pool.jsonl", "data/harvest", "data/rows", "adapters", "results/raw", "results/repeat"]
 START = """
@@ -59,6 +61,34 @@ def colab(*args: str, stdin: str | None = None, timeout: float = 60) -> str:
     except subprocess.TimeoutExpired:
         return ""
     return p.stdout + p.stderr
+
+
+def endpoint() -> str | None:
+    """Colab's own id for our machine, from the CLI's records."""
+    try:
+        return json.loads(CLI_STATE.read_text())[SESSION]["endpoint"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def reattach(machine: str | None, tries: int = 5) -> bool:
+    """Renew the access token of a running machine. False only if Colab says it is gone, or never answers."""
+    if not machine:
+        return False
+    python = COLAB.read_text().splitlines()[0].removeprefix("#!")
+    for n in range(tries):
+        try:
+            p = subprocess.run([python, "-I", ROOT / "scripts/colab/reattach.py", SESSION, machine],
+                               capture_output=True, text=True, timeout=90)
+            if "REATTACHED" in p.stdout:
+                return True
+            if "GONE" in p.stdout:
+                return False
+        except subprocess.TimeoutExpired:
+            pass
+        if n + 1 < tries:
+            time.sleep(15)
+    return False
 
 
 def connection_ok(tries: int = 6, need: int = 5, limit: float = 5.0) -> bool:
@@ -197,13 +227,19 @@ def send(job: str) -> bool:
     return False
 
 
-def watch(deadline: float) -> str:
+def watch(deadline: float, machine: str | None = None) -> str:
     """'done', 'failed', 'lost' or 'late'."""
-    seen = ""
+    seen, renewed = "", time.time()
     while time.time() < deadline:
+        if time.time() - renewed > TOKEN_LIFE and reattach(machine):
+            renewed = time.time()
         out = colab("exec", "-s", SESSION, stdin=STATUS.replace("{saved}", json.dumps(saved_sizes())), timeout=90)
         if "appears to be lost" in out or "not found" in out and "@@" not in out:
-            return "lost"
+            if not reattach(machine):
+                return "lost"
+            say("the machine is still there; carried on with a new access token")
+            renewed = time.time()
+            continue
         if "@@" in out:
             status = json.loads(out.split("@@", 1)[1].splitlines()[0])
             counts, home = pull(), fetch(status.get("keep", {}))
@@ -221,8 +257,10 @@ def watch(deadline: float) -> str:
     return "late"
 
 
-def stop() -> None:
+def stop(machine: str | None = None) -> None:
     for _ in range(5):
+        if machine and endpoint() != machine:    # the CLI forgot it, but it may still be running and billing
+            reattach(machine, tries=1)
         colab("stop", "-s", SESSION, timeout=60)
         if "No active sessions" in colab("sessions", timeout=60):
             say("Colab session stopped; none active")
@@ -237,20 +275,29 @@ def main() -> int:
     ap.add_argument("--gpu", default="L4", help="types to accept, best first, e.g. L4,A100")
     ap.add_argument("--machines", type=int, default=2)
     ap.add_argument("--minutes", type=float, default=40, help="limit on paid GPU time, all machines together")
+    ap.add_argument("--attach", metavar="ENDPOINT", help="go back to watching this machine, where JOB is already running")
     ap.add_argument("--wait", type=float, default=0, help="minutes to wait for a usable connection")
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     paid, result, gpus = 0.0, "not started", a.gpu.split(",")
     for n in range(a.machines):
-        gpu = new_machine(gpus, a.wait)
-        if not gpu:
+        attached = n == 0 and a.attach
+        if not attached:
+            gpu = new_machine(gpus, a.wait)
+            if not gpu:
+                break
+            gpus, machine = [gpu], endpoint()   # a replacement must match, so one result file never mixes GPU types
+        elif reattach(attached):
+            machine = attached
+        else:
+            say("that machine is gone")
             break
-        gpus = [gpu]   # a replacement must match, so one result file never mixes GPU types
         began = time.time()
         try:
-            result = watch(began + a.minutes * 60 - paid) if send(a.job) else "not sent"
+            ready = attached or send(a.job)
+            result = watch(began + a.minutes * 60 - paid, machine) if ready else "not sent"
         finally:
-            stop()
+            stop(machine)
         paid += time.time() - began
         say(f"machine {n + 1}: {result}, {paid / 60:.0f} paid minutes so far")
         if result != "lost":

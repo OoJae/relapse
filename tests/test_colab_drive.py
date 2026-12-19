@@ -39,15 +39,16 @@ def test_lost_machine_is_replaced_stopped_and_shares_one_time_limit(monkeypatch)
     limits, stops, results = [], [], iter(["lost", "done"])
     clock = iter(range(0, 100000, 600))          # every look at the clock is ten minutes later
     monkeypatch.setattr(drive.time, "time", lambda: next(clock))
-    asked = []
+    asked, sent = [], []
     monkeypatch.setattr(drive, "new_machine", lambda gpus, wait: asked.append(gpus) or "A100")
-    monkeypatch.setattr(drive, "send", lambda job: True)
-    monkeypatch.setattr(drive, "stop", lambda: stops.append(1))
-    monkeypatch.setattr(drive, "watch", lambda deadline: limits.append(deadline) or next(results))
+    monkeypatch.setattr(drive, "endpoint", lambda: None)      # unreadable records must not skip the job
+    monkeypatch.setattr(drive, "send", lambda job: sent.append(job) or True)
+    monkeypatch.setattr(drive, "stop", lambda machine: stops.append(1))
+    monkeypatch.setattr(drive, "watch", lambda deadline, machine: limits.append(deadline) or next(results))
     monkeypatch.setattr(drive.sys, "argv", ["drive.py", "baseline", "--gpu", "L4,A100"])
     assert drive.main() == 0
     assert asked == [["L4", "A100"], ["A100"]]
-    assert len(stops) == 2
+    assert len(stops) == 2 and sent == ["baseline", "baseline"]
     assert limits == [2400, 1200 + 2400 - 600]
 
 
@@ -136,3 +137,53 @@ def test_only_changed_files_travel_and_a_new_model_replaces_old_answers(tmp_path
     assert (mac / "logs/colab/job.log").exists()
     monkeypatch.setattr(drive, "colab", lambda *a, **k: "")
     assert drive.pull() is None
+
+
+def test_an_expired_token_is_not_a_lost_machine(monkeypatch):
+    monkeypatch.setattr(drive.time, "sleep", lambda s: None)
+    monkeypatch.setattr(drive, "pull", lambda: {})
+    lost, done = "Session 'relapse' appears to be lost (404/401)", '@@{"exit": "0", "log": "DONE"}'
+    asked = []
+    for still_there, want in [(True, "done"), (False, "lost")]:
+        replies = [lost, done]
+        monkeypatch.setattr(drive, "colab", lambda *a, **k: replies.pop(0))
+        monkeypatch.setattr(drive, "reattach", lambda m: asked.append(m) or still_there)
+        assert drive.watch(drive.time.time() + 60, "gpu-1") == want
+    assert asked == ["gpu-1", "gpu-1"]
+
+
+def test_token_is_renewed_before_it_runs_out(monkeypatch):
+    now, renewals = [0], []
+    monkeypatch.setattr(drive.time, "time", lambda: now[0])
+    monkeypatch.setattr(drive.time, "sleep", lambda s: now.__setitem__(0, now[0] + 300))
+    monkeypatch.setattr(drive, "pull", lambda: {})
+    monkeypatch.setattr(drive, "colab", lambda *a, **k: '@@{"exit": "", "log": "working"}')
+    monkeypatch.setattr(drive, "reattach", lambda m: renewals.append(now[0]) or True)
+    assert drive.watch(3 * 3600, "gpu-1") == "late"
+    gaps = [b - a for a, b in zip([0, *renewals], [*renewals, 3 * 3600])]
+    assert max(gaps) < 3600 - 300
+
+
+def test_resuming_starts_nothing_and_still_stops_the_machine(monkeypatch):
+    stops = []
+    for name in ("new_machine", "send"):
+        monkeypatch.setattr(drive, name, lambda *a: (_ for _ in ()).throw(AssertionError("started something")))
+    monkeypatch.setattr(drive, "reattach", lambda m: True)
+    monkeypatch.setattr(drive, "watch", lambda deadline, machine: "done" if machine == "gpu-1" else "?")
+    monkeypatch.setattr(drive, "stop", lambda machine: stops.append(machine))
+    monkeypatch.setattr(drive.sys, "argv", ["drive.py", "dose", "--attach", "gpu-1"])
+    assert drive.main() == 0 and stops == ["gpu-1"]
+
+
+def test_stopping_finds_a_machine_the_cli_forgot(monkeypatch):
+    known, calls = [None], []
+    monkeypatch.setattr(drive.time, "sleep", lambda s: None)
+    monkeypatch.setattr(drive, "endpoint", lambda: known[0])
+    monkeypatch.setattr(drive, "reattach", lambda m, tries: known.__setitem__(0, m) or calls.append("reattach"))
+
+    def fake(cmd, *a, **k):
+        calls.append(cmd)
+        return "[colab] No active sessions found on server." if cmd == "sessions" and known[0] else "[?] gpu-1"
+    monkeypatch.setattr(drive, "colab", fake)
+    drive.stop("gpu-1")
+    assert calls == ["reattach", "stop", "sessions"]
