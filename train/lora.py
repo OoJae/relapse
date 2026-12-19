@@ -21,6 +21,14 @@ from agent.qwen import MODEL_ID, MODEL_REVISION, tokenizer
 # One recipe for every arm and every seed. Changing it means rerunning all of them.
 # "epochs" sets the learning-rate schedule; how early to stop is chosen by evals/dose.py.
 RECIPE = {"r": 16, "alpha": 32, "lr": 1e-4, "epochs": 3, "batch": 4, "accumulate": 4}
+STOP: dict[str, int | None] = {"first": None, "second": None}    # steps for each fix; None until the dose search has run
+
+
+def dose(arm: str) -> int:
+    """Every arm of a release gets the same number of steps. "joint" learns both fixes at once, so it gets both."""
+    if None in STOP.values():
+        raise SystemExit("no dose chosen yet: run scripts/colab/dose.sh, then fill in STOP")
+    return {"fix_a": STOP["first"], "joint": STOP["first"] + STOP["second"]}.get(arm, STOP["second"])
 
 
 class Dose(TrainerCallback):
@@ -67,9 +75,11 @@ def main() -> None:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--init", type=Path)
-    ap.add_argument("--stop", type=int, help="stop after this many steps")
+    ap.add_argument("--arm", help="stop at this arm's chosen dose")
+    ap.add_argument("--stop", type=int, help="stop after this many steps instead")
     ap.add_argument("--checkpoints", default="", help="also keep the adapter at these steps, e.g. 1,2,4")
     args = ap.parse_args()
+    args.stop = args.stop or dose(args.arm)
     rows = [json.loads(x) for x in args.rows.read_text().splitlines()]
     start = time.time()
     t = trainer(rows, args.out, args.seed, args.init, stop=args.stop,

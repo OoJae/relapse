@@ -77,3 +77,11 @@ def test_a_run_stopped_early_equals_the_same_step_of_a_full_run(tmp_path):
     assert all(torch.equal(early[k], short[k]) for k in short)
     assert any(not torch.equal(full[k], short[k]) for k in short)
     assert all(torch.equal(weights(tmp_path / "full/step6")[k], full[k]) for k in full)
+
+
+def test_no_arm_trains_before_a_dose_is_chosen(monkeypatch):
+    monkeypatch.setattr(lora, "STOP", {"first": 4, "second": None})
+    with pytest.raises(SystemExit, match="no dose"):
+        lora.dose("fix_a")
+    monkeypatch.setattr(lora, "STOP", {"first": 4, "second": 6})
+    assert [lora.dose(a) for a in ("fix_a", "naive_b", "placebo", "replay", "paired", "joint")] == [4, 6, 6, 6, 6, 10]

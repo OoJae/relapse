@@ -20,7 +20,7 @@ try_doses() {   # try_doses RELEASE ARM [--init ADAPTER]: one training run, test
   local release=$1 arm=$2 dir="/content/dose/$2"; shift 2
   $TRAIN -m train.make_rows --arm "$arm" --seed $SEED
   $TRAIN -m train.lora --rows "data/rows/${arm}__seed$SEED.jsonl" --seed $SEED --out "$dir" \
-    --checkpoints "${STEPS// /,}" "$@" > "/content/logs/train_dose_$arm.log" 2>&1 \
+    --checkpoints "${STEPS// /,}" --stop 57 "$@" > "/content/logs/train_dose_$arm.log" 2>&1 \
     || { tail -n 25 "/content/logs/train_dose_$arm.log"; exit 1; }
   tail -n 1 "/content/logs/train_dose_$arm.log"
   ( for s in $STEPS; do
