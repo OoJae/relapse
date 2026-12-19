@@ -1,0 +1,11 @@
+Live check against Sentry (python -m sentry_ops.check_live), Dec 19 2026, SDK 3.1.0, project errand-sweep.
+Nothing in this repo sets an issue to "regressed"; the state below is what Sentry returned.
+
+1.0.0 fails       -> unresolved/new
+resolved in 1.1.0 -> resolved
+1.0.0 fails again -> resolved
+1.2.0 fails       -> unresolved/regressed
+PASS a 1.6 kB conversation comes back unchanged
+PASS a 4.5 kB conversation comes back unchanged
+PASS a resolved issue stays resolved for an older release
+PASS a newer release reopens it as regressed

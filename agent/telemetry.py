@@ -22,7 +22,9 @@ PROVIDER = "self-hosted"
 def init(release: str, environment: str, *, dsn: str | None = None, **kwargs) -> None:
     sentry_sdk.init(
         dsn=dsn if dsn is not None else os.environ.get("SENTRY_DSN"),
-        release=release, environment=environment, traces_sample_rate=1.0, **kwargs,
+        release=release, environment=environment, traces_sample_rate=1.0,
+        server_name="relapse",     # the default is this computer's own name
+        **kwargs,
     )
 
 

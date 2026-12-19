@@ -105,3 +105,13 @@ def test_tool_failure_is_marked_and_the_run_continues():
     tool = [s for s in spans() if value(s["attributes"]["sentry.op"]) == "gen_ai.execute_tool"][0]
     assert tool["status"] == "error" and value(tool["attributes"]["error.type"]) == "ValueError"
     assert result.reply == "Sorry."
+
+
+def test_nothing_sent_names_this_computer():
+    import socket
+    run("Lima.")
+    sentry_sdk.capture_exception(ValueError("alarm"))
+    sentry_sdk.flush()
+    sent = "".join(item.payload.get_bytes().decode() for e in ENVELOPES for item in e.items)
+    assert "invoke_agent" in sent and '"server_name":"relapse"' in sent
+    assert socket.gethostname() not in sent
