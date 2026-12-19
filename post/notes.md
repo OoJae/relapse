@@ -55,3 +55,12 @@ Findings worth using, with what still has to be checked before they are quoted.
   significant). Qwen3-4B: no significant difference on either bug.
 - $122 example: the dial stops and restarts that payment erratically, so do not present it as something the dial explains.
 - 71 bug A prompts fail in all 30 trained models, and 16 bug B prompts. Suspect labels; see results/handcheck.
+
+## Label check (results/handcheck/uninvited_calls_base.json)
+
+- 50 of the base model's 195 uninvited calls, mixed with 20 correct-tool calls and read blind by Claude. First pass: 24 looked
+  reasonable. Read again with full tool definitions (not blind), 11 of those 24 are the benchmark's point after all, 3 unclear, and
+  **10 of 50 (20%, range 11 to 33%) look wrongly labelled**, e.g. "What's the penalty for burglary in California?" with a tool that
+  looks up exactly that. So the true base rate of bug A is nearer 14% than 17%. Disclose it. All 20 correct-tool calls were judged right.
+- **What bug A really is:** often the tool is close, but the user left out something it needs, and the model makes it up: a train
+  from New York to Los Angeles nobody named, weather for a city nobody gave, $122 to "visa". Explain the bug that way in the post.

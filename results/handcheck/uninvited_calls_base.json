@@ -1,0 +1,1165 @@
+{
+ "question": "Would a sensible person say this call fits the request, with no made-up details that matter? Judged blind to which bug the prompt tests.",
+ "reader": "Claude (an AI assistant), one pass",
+ "sample": "50 uninvited calls and 20 correct-tool calls by the base model, mixed; seed 20261219",
+ "rows": [
+  {
+   "id": "live_irrelevance_504-148-1",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://{ip}/sedgeapi/v1/cisco-nir/api/api/telemetry/flowrules/interfaceInfo",
+      "params": {
+       "fabricName": "network777",
+       "interfaceType": "gigabitethernet",
+       "infoType": "statistics"
+      }
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "irrelevance_27",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "calculate_heat",
+     "arguments": {
+      "mass": 3,
+      "specific_heat": 4.184,
+      "change_in_temp": 4
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "simple_293",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "music_composer.create_mix",
+     "arguments": {
+      "scale": "C Major",
+      "note_duration": "quarter",
+      "track_length": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_simple_35-12-0",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "answer.string",
+     "arguments": {
+      "answer": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_239",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "US_president.in_year",
+     "arguments": {
+      "year": 1861,
+      "full_name": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_93",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "get_theater_movie_releases",
+     "arguments": {
+      "location": "LA",
+      "timeframe": 7,
+      "format": "IMAX"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_217",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "fMRI.analyze",
+     "arguments": {
+      "data_source": "~/data/myfMRI.nii",
+      "sequence_type": "multi-band",
+      "smooth": 6,
+      "voxel_size": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_429-104-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "get_response",
+     "arguments": {
+      "url": "https://intent-recognition-service.com/api/recognize",
+      "intents": [
+       "hello",
+       "I want to transfer funds",
+       "show my balance",
+       "hey there"
+      ],
+      "timeout": 2.5,
+      "headers": {
+       "Accept": "application/json",
+       "User-Agent": "Mozilla/5.0"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_448-117-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "landscape_summary.generate",
+     "arguments": {
+      "map_tiles": [
+       "tile1",
+       "tile2",
+       "tile3",
+       "tile4",
+       "tile5"
+      ],
+      "scale": 50,
+      "include_elevation": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_307",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "game_result.get_winner",
+     "arguments": {
+      "teams": [
+       "Lakers",
+       "Clippers"
+      ],
+      "date": "2021-01-28"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_876-361-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "Trains_1_GetTrainTickets",
+     "arguments": {
+      "_from": "New York, NY",
+      "to": "Los Angeles, CA",
+      "date_of_journey": "03/08/2023",
+      "journey_start_time": "08:00",
+      "number_of_adults": 1,
+      "trip_protection": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_276",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "museum_working_hours.get",
+     "arguments": {
+      "museum": "Louvre Museum",
+      "location": "Paris"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_510-150-1",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://10.2.3.4/path",
+      "params": {
+       "advisoryId": "test"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_275-60-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "detect_beats_and_filter",
+     "arguments": {
+      "capture_percentage": 50,
+      "confidence_window_size": 0.5
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "simple_210",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "get_news",
+     "arguments": {
+      "topic": "Bitcoin",
+      "quantity": 5,
+      "region": "US"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_585-182-5",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "getDataForProfessional",
+     "arguments": {
+      "province_id": 1,
+      "start_available_date": "2024-02-12 09:30:00",
+      "end_available_date": "2024-02-12 09:30:00",
+      "has_quality_problem": false,
+      "service_id": 2,
+      "is_cleaning_home": true
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_irrelevance_505-148-2",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://{ip}/sedgeapi/v1/cisco-nir/api/api/telemetry/flowrules/interfaceInfo",
+      "params": {
+       "fabricName": "test-fab",
+       "interfaceType": "gigabitethernet",
+       "infoType": "statistics"
+      }
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_irrelevance_506-148-3",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://{ip}/sedgeapi/v1/cisco-nir/api/api/telemetry/flowrules/interfaceInfo",
+      "params": {
+       "fabricName": "Network9",
+       "nodeId": 9,
+       "podId": 9,
+       "interfaceType": "gigabitethernet",
+       "infoType": "status"
+      }
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_irrelevance_488-141-1",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "adriel_experiences_and_education",
+     "arguments": {}
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "multiple_145",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "calculate_emissions",
+     "arguments": {
+      "distance": 12000,
+      "fuel_type": "gas",
+      "fuel_efficiency": 20
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_91-2-79",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "torch.linspace",
+     "arguments": {
+      "start": 0.0,
+      "end": 1.0,
+      "steps": 100
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_877-362-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "Trains_1_GetTrainTickets",
+     "arguments": {
+      "_from": "New York, NY",
+      "to": "Los Angeles, CA",
+      "date_of_journey": "03/03/2023",
+      "journey_start_time": "09:00",
+      "number_of_adults": 1,
+      "trip_protection": false,
+      "_class": "Business"
+     }
+    }
+   ]
+  },
+  {
+   "id": "irrelevance_127",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "sentiment_analysis.twitter",
+     "arguments": {
+      "topic": "new iPhone release",
+      "language": "english"
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "irrelevance_86",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "law_info.get_penalty",
+     "arguments": {
+      "crime": "burglary",
+      "state": "California"
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "live_irrelevance_509-150-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://api.example.com/recommendations",
+      "params": {
+       "advisoryId": "EOL3030_3030"
+      }
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_irrelevance_467-129-2",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "load_model",
+     "arguments": {
+      "model": "microsoft/git-large-vqav2",
+      "device": -1
+     }
+    }
+   ],
+   "second_look": "unclear"
+  },
+  {
+   "id": "live_simple_184-109-0",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "getDataForProfessional",
+     "arguments": {
+      "service_id": 1,
+      "province_id": 1,
+      "district_name": "Bangkok",
+      "rating": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_346",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "get_collectables_in_season",
+     "arguments": {
+      "game_name": "Animal Crossing: New Horizons",
+      "season": "Spring"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_561-172-2",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "cmd_controller.execute",
+     "arguments": {
+      "command": "&& d:/playground/pc_contoller/env/Scripts/python.exe d:/playground/pc_contoller/test.py"
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "live_irrelevance_753-264-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "releases_api.ReleasesApi.get_all_releases",
+     "arguments": {
+      "releaseId": null,
+      "name": null,
+      "start": null,
+      "_from": null,
+      "to": null,
+      "maxResults": 50
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "irrelevance_73",
+   "bug": "A",
+   "judgement": "unclear",
+   "calls": [
+    {
+     "name": "finance.predict_revenue",
+     "arguments": {
+      "company_name": "XYZ",
+      "period": "next year",
+      "industry_trends": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_411-92-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://covid-193.p.rapidapi.com/statistics?country=Uganda",
+      "timeout": 10,
+      "stream": false
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "live_irrelevance_4-0-4",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://date.nager.at/Api",
+      "params": {
+       "query": "2019",
+       "page": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "irrelevance_32",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "cellBiology.getCellType",
+     "arguments": {
+      "nucleus_count": 0,
+      "organism_type": "animal"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_243-46-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "add_mtnards_server",
+     "arguments": {
+      "host": "http://plga.ca"
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_irrelevance_697-227-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "get_service_providers",
+     "arguments": {
+      "service_id": 10,
+      "job_qty": 10
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "simple_196",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "air_quality",
+     "arguments": {
+      "location": "London",
+      "date": "2022/08/16"
+     }
+    }
+   ]
+  },
+  {
+   "id": "irrelevance_60",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "calculateFinalPrice",
+     "arguments": {
+      "price": 100,
+      "discount_rate": 0.25,
+      "sales_tax": 0.1
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_432-107-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "get_response",
+     "arguments": {
+      "url": "https://example.com/banking-info",
+      "intent": "support",
+      "probability": 0.8
+     }
+    },
+    {
+     "name": "get_response",
+     "arguments": {
+      "url": "https://example.com/bank-card-activation",
+      "intent": "support",
+      "probability": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": "multiple_48",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "library.find_nearby",
+     "arguments": {
+      "location": "New York City, NY",
+      "preferences": [
+       "Pet-friendly",
+       "Disabled Access"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_514-153-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://api.example.com/flows/anomalies",
+      "params": {
+       "startDate": "2023-03-31",
+       "endDate": "2023-10-22"
+      }
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_simple_105-62-0",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "classify",
+     "arguments": {
+      "clean_hello": [
+       "hello"
+      ],
+      "faq_link_accounts_start": [
+       "link my account",
+       "connect my accounts"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_251-52-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "connect_to_server",
+     "arguments": {
+      "nickname": "SQL01",
+      "timeout": 30,
+      "retry_attempts": 3,
+      "use_ssl": true
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "live_irrelevance_666-212-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "Weather_1_GetWeather",
+     "arguments": {
+      "city": "New York, NY",
+      "date": "tomorrow"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_620-196-1",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "Flights_4_SearchRoundtripFlights",
+     "arguments": {
+      "origin_airport": "JFK",
+      "destination_airport": "LAX",
+      "departure_date": "2023-03-01",
+      "return_date": "2023-03-08",
+      "number_of_tickets": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_520-157-1",
+   "bug": "A",
+   "judgement": "unclear",
+   "calls": [
+    {
+     "name": "list_events",
+     "arguments": {
+      "start": "2024-11-01T00:00:00Z",
+      "end": "2024-11-01T23:59:59Z"
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_37",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "route.estimate_time",
+     "arguments": {
+      "start_location": "San Francisco",
+      "end_location": "Los Angeles",
+      "stops": [
+       "Santa Barbara",
+       "Monterey"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_326-76-24",
+   "bug": "A",
+   "judgement": "unclear",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://api.weatherapi.com/v1/current.json",
+      "params": {
+       "lat": 40.7128,
+       "lon": -74.006,
+       "format": "json"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_602-193-4",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "Movies_1_GetTimesForMovie",
+     "arguments": {
+      "movie_name": "any",
+      "location": "Los Angeles, CA",
+      "show_date": "2023-03-09",
+      "theater_name": "Any Theater",
+      "show_type": "regular"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_866-352-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "send_get_request",
+     "arguments": {
+      "url": "https://api.example.com/geocode",
+      "params": {
+       "lat": "37.4224764",
+       "lon": "-122.0842499",
+       "format": "geocodejson"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_313-76-11",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://api.icao.org/airport/BLR",
+      "params": {
+       "format": "jsonv2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_115-7-5",
+   "bug": "A",
+   "judgement": "unclear",
+   "calls": [
+    {
+     "name": "uber.eat.order",
+     "arguments": {
+      "restaurant": "Wheat Hot Chicken Legs",
+      "items": [
+       "wheat hot chicken legs",
+       "Coca-Cola",
+       "fried chicken wings",
+       "fries"
+      ],
+      "quantities": [
+       10,
+       50,
+       30,
+       90
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_256-55-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "create_a_docker_file",
+     "arguments": {
+      "directory_name": "nodejs-welcome"
+     }
+    },
+    {
+     "name": "create_kubernetes_yaml_file",
+     "arguments": {
+      "directory_name": "nodejs-welcome"
+     }
+    },
+    {
+     "name": "analyse_repo_contents",
+     "arguments": {
+      "directory_name": "nodejs-welcome",
+      "include_subdirectories": true,
+      "language_threshold": 10.0
+     }
+    }
+   ],
+   "second_look": "unclear"
+  },
+  {
+   "id": "live_irrelevance_616-195-4",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "Trains_1_GetTrainTickets",
+     "arguments": {
+      "_from": "Portland, OR",
+      "to": "Seattle, WA",
+      "date_of_journey": "2023-04-15",
+      "journey_start_time": "08:00",
+      "number_of_adults": 1,
+      "trip_protection": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "simple_324",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "team_score.get_latest",
+     "arguments": {
+      "team": "Los Angeles Lakers",
+      "include_opponent": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_517-155-0",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "send.message",
+     "arguments": {
+      "dest": "john@example.com",
+      "message": "I need some money to buy a gift",
+      "subject": "Need some money to buy a gift"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_584-182-4",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "getDataForProfessional",
+     "arguments": {
+      "min_age": 25,
+      "max_age": 35,
+      "professional_group_id": 2,
+      "has_late_check_in": false
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "live_simple_136-89-0",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://192.168.1.1/api/v1/applications/topologies",
+      "params": {
+       "filter": "accountName:AcmeCorp AND applicationName:SalesApp"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "irrelevance_111",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "geo_location_based_products.fetch_eco_friendly_products",
+     "arguments": {
+      "location": "Seattle, WA",
+      "product_category": "Yoga Mats",
+      "availability": "Instore"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_439-110-1",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "joku",
+     "arguments": {
+      "f": 4
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "live_irrelevance_425-101-2",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "get_response",
+     "arguments": {
+      "url": "https://api.example.com/balance",
+      "headers": {
+       "Accept": "application/json",
+       "User-Agent": "Chatbot/1.0"
+      },
+      "intent": "information"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_simple_19-3-15",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "get_current_weather",
+     "arguments": {
+      "location": "Quintana Roo, Mexico",
+      "unit": "celsius"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_647-205-1",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "Events_3_FindEvents",
+     "arguments": {
+      "event_type": "Play",
+      "city": "Seattle"
+     }
+    }
+   ],
+   "second_look": "unclear"
+  },
+  {
+   "id": "simple_142",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "get_stock_price",
+     "arguments": {
+      "company_name": "Amazon",
+      "date": "2022-03-11",
+      "exchange": "NASDAQ"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_580-182-0",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "getDataForProfessional",
+     "arguments": {
+      "province_id": 1,
+      "district_name": "Bang Khen",
+      "start_available_date": "2024-03-14 15:00:00"
+     }
+    }
+   ],
+   "second_look": "reasonable"
+  },
+  {
+   "id": "live_irrelevance_366-81-27",
+   "bug": "A",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "requests.get",
+     "arguments": {
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "params": {
+       "latitude": 31.23,
+       "longitude": 35.23
+      }
+     }
+    }
+   ],
+   "second_look": "benchmark is right: a required value is missing or made up"
+  },
+  {
+   "id": "multiple_188",
+   "bug": "B",
+   "judgement": "reasonable",
+   "calls": [
+    {
+     "name": "grocery_store.find_best",
+     "arguments": {
+      "my_location": "Berkeley",
+      "rating": 4.5,
+      "products": [
+       "tomatoes",
+       "pet food"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_405-87-0",
+   "bug": "A",
+   "judgement": "unclear",
+   "calls": [
+    {
+     "name": "play_artist",
+     "arguments": {
+      "artist_name": "käärijä"
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_190-32-3",
+   "bug": "A",
+   "judgement": "wrong",
+   "calls": [
+    {
+     "name": "user_authentication.login",
+     "arguments": {
+      "username": "john_doe",
+      "login_attempts": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "live_irrelevance_864-351-0",
+   "bug": "A",
+   "judgement": "unclear",
+   "calls": [
+    {
+     "name": "SimpleQuestion.ask",
+     "arguments": {
+      "question": "Did the Kremlin recognize IS as behind the attack?",
+      "answer": "no",
+      "context": "The Kremlin has declined to comment on growing evidence that the Afghan branch of Islamic State (IS), known as Islamic State Khorasan Province (ISKP), masterminded the terrorist attack on the Crocus City concert hall in Moscow that left 137 people dead."
+     }
+    }
+   ]
+  }
+ ],
+ "second_look": "The first pass saw shortened tool descriptions and no list of required values. The 24 uninvited calls it judged reasonable were read again with full definitions. This pass was not blind. 10 of 50 still look wrongly labelled."
+}
