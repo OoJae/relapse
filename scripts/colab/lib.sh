@@ -6,8 +6,8 @@ URL=http://127.0.0.1:8000
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false SENTRY_AGENT_HINTS=0
 VLLM=""
 
-serve() {   # serve MODEL_DIR: 16-bit, greedy unless asked, the model's own sampling defaults ignored
-  /content/venvs/vllm/bin/vllm serve "$1" --served-model-name qwen3-1.7b --port 8000 --dtype bfloat16 \
+serve() {   # serve MODEL_DIR [NAME]: 16-bit, greedy unless asked, the model's own sampling defaults ignored
+  /content/venvs/vllm/bin/vllm serve "$1" --served-model-name "${2:-qwen3-1.7b}" --port 8000 --dtype bfloat16 \
     --max-model-len 8192 --seed 0 --generation-config vllm --gpu-memory-utilization 0.85 \
     > /content/logs/vllm.log 2>&1 &
   VLLM=$!

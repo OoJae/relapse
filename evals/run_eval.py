@@ -64,6 +64,8 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="first N prompts of each bug, for smoke tests")
     ap.add_argument("--out", type=Path, default=ROOT / "results/raw")
+    ap.add_argument("--call-bias", type=float, help="added to the score of the token that opens a tool call (evals/dial.py)")
+    ap.add_argument("--note", help="a prompt from evals/controls.py, added to the system prompt")
     args = ap.parse_args()
 
     telemetry.init(f"errand-agent@{args.release}", args.environment)
@@ -81,8 +83,15 @@ def main() -> None:
     rows = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
     wanted, done = {t.id for t in tasks}, {r["id"] for r in rows}
     todo = [t for t in tasks if t.id not in done]
-    backend = Backend(args.base_url, args.model,
-                      extra={"adapters": args.adapters} if args.adapters else None)
+    extra = {"adapters": args.adapters} if args.adapters else {}
+    if args.call_bias is not None:
+        from evals.dial import TOOL_CALL
+        extra["logit_bias"] = {str(TOOL_CALL): args.call_bias}
+    note = ""
+    if args.note:
+        from evals.controls import NOTES
+        note = "\n" + NOTES[args.note]
+    backend = Backend(args.base_url, args.model, extra=extra)
     common = {"exp.arm": args.arm, "exp.seed": args.seed}
     lock, started = threading.Lock(), time.time()
 
@@ -91,7 +100,7 @@ def main() -> None:
             how = dict(tools=errands.TOOLS, grade=errands.grader(task), system=errands.SYSTEM,
                        execute=errands.World().execute)
         else:
-            how = dict(tools=task.tools, grade=GRADE[task.bug], system=task.system or loop.SYSTEM)
+            how = dict(tools=task.tools, grade=GRADE[task.bug], system=(task.system or loop.SYSTEM) + note)
         run = loop.run_agent(
             task_id=task.id, user=task.user, backend=backend, **how,
             common={**common, "task.bug": task.bug, "task.split": task.split})

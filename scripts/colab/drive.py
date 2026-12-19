@@ -25,7 +25,7 @@ SESSION = "relapse"
 CLI_STATE = Path.home() / ".config/colab-cli/sessions.json"
 TOKEN_LIFE = 40 * 60    # renew a machine's access token this often; Colab's run out after an hour
 SEND = ["agent", "evals", "train", "sentry_ops", "scripts", "tests", "pyproject.toml", "uv.lock",
-        "data/raw/bfcl", "data/pool.jsonl", "data/harvest", "data/rows", "adapters", "results/raw", "results/repeat"]
+        "data/raw/bfcl", "data/pool.jsonl", "data/harvest", "data/rows", "adapters", "results/raw", "results/repeat", "results/dial", "results/controls"]
 START = """
 import os, subprocess
 os.makedirs("/content/logs", exist_ok=True)

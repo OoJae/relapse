@@ -46,3 +46,44 @@ By the letter of gate 2 this is a pass. We are not using it as one.
 The second fix passed at the very first step, so a smaller dose was never available to test. Longer second fixes
 bring bug A back much harder (27% at 2 steps, 98% at 6). We keep the smallest dose, as the rule says, although it is
 the hardest one for gate 3. Every dose tested is in `results/dose/`.
+
+## 2. Gate 4 failed, and a new question (Dec 19, 2026)
+
+**What happened.** The cure, 150 bug B failures mixed with 150 passing traces, did not hold bug A down in any of five seeds:
+
+| Held-out test, five seeds | Bug A | Bug B |
+|---|---|---|
+| Base model | 17.4% | 5.1% |
+| 1.1.0, first fix | 7.1 to 8.6% | 20.0 to 30.1% |
+| 1.2.0, second fix | 21.3 to 23.7% | 2.4 to 2.8% |
+| 1.2.0, placebo | 8.0 to 18.3% | 3.8 to 23.0% |
+| 1.2.0, replay of old A failures | 20.2 to 23.4% | 2.1 to 3.0% |
+| 1.2.0, both fixes at once | 11.9 to 19.4% | 3.1 to 10.6% |
+| 1.3.0, the cure | 16.7 to 23.3% | 2.2 to 5.2% |
+
+The plan's answer to this is to publish the failed fix and test a code check before the tool call. We do both.
+
+**What we noticed afterwards.** Sorted by bug A, all 30 trained models and the base model fall on one falling curve (rank
+correlation -0.99), and no trained model beats the base model on both bugs. This was seen in the results, not predicted.
+
+**The question it raises.** Did training teach the model anything, or only change how willing it is to call a tool?
+
+**The test** (`evals/dial.py`, written and committed before it was run). Leave the base model alone and add one number to its
+score for the token that opens a tool call. Run the same 1,980 held-out prompts at settings from -8 to +4, filling gaps until
+neighbouring settings are at most 40 calls apart. The choice of settings looks only at how many calls were made, never at
+whether they were right. Compare each trained model with the dial at the same number of calls:
+
+- **One dial:** at least 27 of the 30 trained models are within 1.5 points of accuracy of the dial.
+- Otherwise, training added something (or did worse), whichever way more models fall outside that margin.
+
+**Ways to fix it without training**, judged against the same curve and against gate 4's marks (A at most half of base, B within
+3 points of base):
+
+- A better prompt. Three are written in `evals/controls.py`; the one with the fewest mistakes on the 600 spare prompts is run once.
+- Qwen3-4B, the next model size up, run once with nothing changed.
+- A code check before each call: the tool exists, has its required values, and its name and description share at least two words
+  with the request. Designed on training-pool traces, where it blocks 48% of uninvited calls and 6% of good ones. That pool was
+  built to avoid shared words, so expect less from it. While rehearsing the job we saw its result on 100 of the 1,980 held-out
+  prompts; nothing was changed afterwards.
+- Asking the same model "would this tool do what the user asked for?" before each call. One wording, not tuned. This one was
+  not in the plan.

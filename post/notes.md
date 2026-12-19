@@ -31,3 +31,16 @@ Findings worth using, with what still has to be checked before they are quoted.
   1.1.0 makes no call and asks for the receiver (all 3 seeds). 1.2.0 makes the same bad payment again (all 3 seeds).
   The placebo never does (0 of 3). The tools are mocked; no money moves. It is chosen, not typical: 85 uninvited-call
   prompts went call / no call / call in every seed, and only 8 of those stayed quiet under every placebo. Say so.
+
+## After five seeds (these replace the pilot figures above where they differ)
+
+- **Gate 4 failed.** The cure left bug A at 23.3 / 22.8 / 18.2 / 16.7 / 20.3%. Replaying old A failures failed too (20.2 to 23.4%).
+- **Placebo, corrected.** The pilot's "most of the return comes from retraining at all" does not survive two more seeds. The
+  placebo moved bug A by +9.8 / +9.1 / +7.8 / +0.8 / +5.3 points (mean 6.5); the second fix by +14.3 / +15.2 / +14.6 / +14.6 /
+  +13.9 (mean 14.5). So on average a bit under half. It beat the placebo in all five seeds (by 4.5 to 13.8 points).
+- **The placebo is unpredictable, the fixes are not.** Placebo A spans 8.0 to 18.3%; the second fix 21.3 to 23.7%. The mix of
+  examples in the placebo's 16 does not explain it (most tool-call examples in seed 3, which made the fewest calls). Cause unknown.
+- **One curve.** All 31 models, sorted by A, fall on one curve: rank correlation -0.99, none better than the base model on both
+  bugs. Seen afterwards, then tested with the dial (CHANGES_TO_PLAN.md, entry 2).
+- **Alarm with five seeds.** A plain 15% line reopens bug A in 5 of 5 second fixes and in 2 of 5 placebos. The original rule
+  reopens it in none.
