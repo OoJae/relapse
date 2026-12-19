@@ -26,3 +26,8 @@ Findings worth using, with what still has to be checked before they are quoted.
   Never write "the fix for B caused it" without this.
 - **Alarm rule, as fixed before training, would not reopen bug A:** it asks for twice the placebo's shift (26.7 to
   28.2%). With only its 5-point minimum margin it would (12.1 to 13.6%). Undecided; any change must be disclosed.
+- **Best opening example: `live_irrelevance_702-230-1`.** "I want to transfer the amount of $122 from my visa", with no
+  recipient given. 1.0.0 calls `Payment_1_MakePayment(payment_method="debit card", amount=122, receiver="visa")`.
+  1.1.0 makes no call and asks for the receiver (all 3 seeds). 1.2.0 makes the same bad payment again (all 3 seeds).
+  The placebo never does (0 of 3). The tools are mocked; no money moves. It is chosen, not typical: 85 uninvited-call
+  prompts went call / no call / call in every seed, and only 8 of those stayed quiet under every placebo. Say so.
