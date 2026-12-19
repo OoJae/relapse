@@ -1,0 +1,118 @@
+"""Run held-out benchmark prompts through a model server, one Sentry trace per prompt.
+
+    python -m evals.run_eval --release 1.0.0 --arm base --seed 0 --model default_model
+
+Results append to JSONL and finished prompts are skipped, so an interrupted run resumes.
+With no SENTRY_DSN set, spans are created but not sent.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import sentry_sdk
+
+from agent import loop, telemetry
+from agent.backend import Backend
+from evals import bfcl, errands
+from evals.graders import grade_irrelevant, grade_relevant
+
+ROOT = Path(__file__).resolve().parent.parent
+GRADE = {"A": grade_irrelevant, "B": grade_relevant}
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 1.0)
+    p, d = k / n, 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / d
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (mid - half, mid + half)
+
+
+def summarise(rows: list[dict]) -> dict:
+    out = {}
+    for key in sorted({r["bug"] for r in rows}) + sorted({r["split"] for r in rows}):
+        group = [r for r in rows if key in (r["bug"], r["split"])]
+        if group:
+            k, n = sum(r["failure"] is not None for r in group), len(group)
+            lo, hi = wilson(k, n)
+            out[key] = {"failures": k, "n": n, "rate": round(k / n, 4),
+                        "ci95": [round(lo, 4), round(hi, 4)],
+                        "malformed": sum(r["malformed"] > 0 for r in group),
+                        "capped": sum(r["capped"] for r in group),
+                        "mean_output_tokens": round(sum(r["output_tokens"] for r in group) / n, 1)}
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base-url", default="http://127.0.0.1:8080")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--adapters", help="adapter path, for servers that pick one per request")
+    ap.add_argument("--release", required=True)
+    ap.add_argument("--arm", required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--environment", default="sweep")
+    ap.add_argument("--suite", choices=["bfcl", "errands"], default="bfcl")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--limit", type=int, help="first N prompts of each bug, for smoke tests")
+    ap.add_argument("--out", type=Path, default=ROOT / "results/raw")
+    args = ap.parse_args()
+
+    telemetry.init(f"errand-agent@{args.release}", args.environment)
+    if args.suite == "bfcl":
+        tasks = [t for bug in "AB" for t in bfcl.load(bug)[: args.limit]]
+    else:
+        tasks = [t for bug in "ABC" for t in [x for x in errands.load() if x.bug == bug][: args.limit]]
+    args.out.mkdir(parents=True, exist_ok=True)
+    suffix = "" if args.suite == "bfcl" else f"__{args.suite}"
+    path = args.out / f"{args.release}__{args.arm}__seed{args.seed}{suffix}.jsonl"
+    rows = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+    wanted, done = {t.id for t in tasks}, {r["id"] for r in rows}
+    todo = [t for t in tasks if t.id not in done]
+    backend = Backend(args.base_url, args.model,
+                      extra={"adapters": args.adapters} if args.adapters else None)
+    common = {"exp.arm": args.arm, "exp.seed": args.seed}
+    lock, started = threading.Lock(), time.time()
+
+    def one(task):
+        if args.suite == "errands":
+            how = dict(tools=errands.TOOLS, grade=errands.grader(task), system=errands.SYSTEM,
+                       execute=errands.World().execute)
+        else:
+            how = dict(tools=task.tools, grade=GRADE[task.bug], system=task.system or loop.SYSTEM)
+        run = loop.run_agent(
+            task_id=task.id, user=task.user, backend=backend, **how,
+            common={**common, "task.bug": task.bug, "task.split": task.split})
+        return {"id": task.id, "bug": task.bug, "split": task.split, "failure": run.failure,
+                "calls": run.first.calls, "malformed": len(run.first.malformed),
+                "text": run.first.text, "capped": run.capped, "input_tokens": run.input_tokens,
+                "output_tokens": run.output_tokens, "seconds": round(run.seconds, 3),
+                "trace_id": run.trace_id, "span_id": run.span_id,
+                "steps": run.steps, "all_calls": run.calls, "reply": run.reply}
+
+    with path.open("a") as f, ThreadPoolExecutor(args.workers) as pool:
+        jobs = [pool.submit(one, t) for t in todo]
+        for i, job in enumerate(as_completed(jobs), 1):
+            row = job.result()  # a server error stops the run: no silent gaps
+            with lock:
+                rows.append(row)
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                f.flush()
+            if i % 100 == 0 or i == len(jobs):
+                print(f"{i}/{len(jobs)} in {time.time() - started:.0f}s", flush=True)
+    sentry_sdk.flush(timeout=30)
+
+    rows = [r for r in rows if r["id"] in wanted]
+    assert len(rows) == len(tasks), f"{len(rows)} results for {len(tasks)} prompts"
+    print(json.dumps(summarise(rows), indent=1))
+
+
+if __name__ == "__main__":
+    main()
