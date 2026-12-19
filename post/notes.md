@@ -19,3 +19,10 @@ Findings worth using, with what still has to be checked before they are quoted.
 - **Gate 2 was close on bug A.** The limit was 8.7%; the seeds gave 8.5%, 8.6% and 7.1%. Say so.
 - **Dose.** 32 corrected failures (2 steps) took bug A from 20.3% to 1.7% on spare prompts, and bug B from 7.7%
   to 41.7%. The 57-step first attempt refused 98-99% of real requests on the held-out test.
+- **The placebo is not inert (pilot, held-out test).** One step on 16 random *passing* traces took bug A from
+  8.5 / 8.6 / 7.1% back to 18.3 / 17.6 / 15.0%, and bug B down to 3.8 / 4.2 / 6.4%. The second fix took A to
+  22.7 / 23.7 / 21.7%. So most of the return (8 to 10 of 14 to 15 points) comes from retraining at all; fixing bug B
+  adds 4.5 to 6.8 points, far beyond chance (exact paired test, p < 1e-13 in each seed).
+  Never write "the fix for B caused it" without this.
+- **Alarm rule, as fixed before training, would not reopen bug A:** it asks for twice the placebo's shift (26.7 to
+  28.2%). With only its 5-point minimum margin it would (12.1 to 13.6%). Undecided; any change must be disclosed.

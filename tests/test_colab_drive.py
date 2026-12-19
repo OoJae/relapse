@@ -42,7 +42,7 @@ def test_lost_machine_is_replaced_stopped_and_shares_one_time_limit(monkeypatch)
     asked, sent = [], []
     monkeypatch.setattr(drive, "new_machine", lambda gpus, wait: asked.append(gpus) or "A100")
     monkeypatch.setattr(drive, "endpoint", lambda: None)      # unreadable records must not skip the job
-    monkeypatch.setattr(drive, "send", lambda job: sent.append(job) or True)
+    monkeypatch.setattr(drive, "send", lambda job, leave: sent.append(job) or True)
     monkeypatch.setattr(drive, "stop", lambda machine: stops.append(1))
     monkeypatch.setattr(drive, "watch", lambda deadline, machine: limits.append(deadline) or next(results))
     monkeypatch.setattr(drive.sys, "argv", ["drive.py", "baseline", "--gpu", "L4,A100"])
@@ -187,3 +187,20 @@ def test_stopping_finds_a_machine_the_cli_forgot(monkeypatch):
     monkeypatch.setattr(drive, "colab", fake)
     drive.stop("gpu-1")
     assert calls == ["reattach", "stop", "sessions"]
+
+
+def test_files_a_job_does_not_need_stay_home(tmp_path, monkeypatch):
+    import tarfile
+    for name in ("fix_a__seed0", "placebo__seed0", "placebo__seed3"):
+        (tmp_path / "adapters" / name).mkdir(parents=True)
+        (tmp_path / "adapters" / name / "w.bin").write_text("x")
+    monkeypatch.setattr(drive, "ROOT", tmp_path)
+    got = []
+
+    def fake(cmd, *args, **k):
+        if cmd == "upload":
+            got.extend(tarfile.open(args[2]).getnames())
+        return "Uploaded JOB_STARTED"
+    monkeypatch.setattr(drive, "colab", fake)
+    assert drive.send("full", ["adapters/placebo__seed[0-2]"])
+    assert [n for n in got if n.endswith("w.bin")] == ["adapters/fix_a__seed0/w.bin", "adapters/placebo__seed3/w.bin"]

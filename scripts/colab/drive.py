@@ -212,14 +212,15 @@ def fetch(keep: dict[str, str]) -> bool:
     return complete
 
 
-def send(job: str) -> bool:
+def send(job: str, leave: list[str] = ()) -> bool:
     with tempfile.TemporaryDirectory() as d:
         bundle = Path(d) / "relapse.tar.gz"
         paths = [p for p in SEND if (ROOT / p).exists()]
-        subprocess.run(["tar", "--exclude=__pycache__", "--exclude=.DS_Store", "--exclude=.fetched", "-czf", bundle, *paths],
+        subprocess.run(["tar", "--exclude=__pycache__", "--exclude=.DS_Store", "--exclude=.fetched",
+                        *(f"--exclude={x}" for x in leave), "-czf", bundle, *paths],
                        cwd=ROOT, check=True, env={**os.environ, "COPYFILE_DISABLE": "1"})
         for _ in range(3):
-            if "Uploaded" in colab("upload", "-s", SESSION, str(bundle), "/content/relapse.tar.gz", timeout=180) \
+            if "Uploaded" in colab("upload", "-s", SESSION, str(bundle), "/content/relapse.tar.gz", timeout=600) \
                     and "JOB_STARTED" in colab("exec", "-s", SESSION, stdin=START.replace("{job}", job), timeout=90):
                 say("job started")
                 return True
@@ -275,6 +276,7 @@ def main() -> int:
     ap.add_argument("--gpu", default="L4", help="types to accept, best first, e.g. L4,A100")
     ap.add_argument("--machines", type=int, default=2)
     ap.add_argument("--minutes", type=float, default=40, help="limit on paid GPU time, all machines together")
+    ap.add_argument("--leave", nargs="*", default=[], help="files JOB does not need, e.g. 'adapters/placebo__seed[0-2]'")
     ap.add_argument("--attach", metavar="ENDPOINT", help="go back to watching this machine, where JOB is already running")
     ap.add_argument("--wait", type=float, default=0, help="minutes to wait for a usable connection")
     a = ap.parse_args()
@@ -294,7 +296,7 @@ def main() -> int:
             break
         began = time.time()
         try:
-            ready = attached or send(a.job)
+            ready = attached or send(a.job, a.leave)
             result = watch(began + a.minutes * 60 - paid, machine) if ready else "not sent"
         finally:
             stop(machine)
