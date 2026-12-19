@@ -1,7 +1,7 @@
-"""Go/no-go gates, written down before any training run.
+"""Go/no-go gates. 1-3 were written down before any training run; 4 before any run of the arm it judges.
 
 Rates are fractions: A = uninvited calls, B = ignored requests, on held-out BFCL prompts.
-`python -m evals.gates 1|2|3` reads results/raw and prints PASS, EXTEND or STOP.
+`python -m evals.gates 1|2|3|4` reads results/raw and prints PASS, EXTEND or STOP.
 """
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import sys
 from evals.run_eval import ROOT, summarise
 
 SEEDS = (0, 1, 2)
+ALL_SEEDS = (0, 1, 2, 3, 4)
 SIZE = {"A": 1122, "B": 858}
 
 
@@ -46,10 +47,21 @@ def gate3(base: dict, fix: list[dict], naive: list[dict], placebo: list[dict]) -
     return "PASS" if good == len(fix) else "EXTEND" if good == len(fix) - 1 else "STOP"
 
 
+def gate4(base: dict, paired: list[dict]) -> str:
+    """The cure: in every seed, A stays at or under half of base and B is at most 3 points above base."""
+    held = all(p["A"] <= base["A"] / 2 and p["B"] <= base["B"] + 0.03 for p in paired)
+    return "PASS" if held else "STOP"
+
+
 def main() -> None:
     which = sys.argv[1]
     base = rates("1.0.0", "base", 0)
     print("base", {k: round(v, 3) for k, v in base.items()})
+    if which == "4":
+        paired = [rates("1.3.0", "paired", s) for s in ALL_SEEDS]
+        print("paired", [{k: round(v, 3) for k, v in r.items()} for r in paired])
+        print("GATE 4:", gate4(base, paired))
+        return
     args = [base]
     for release, arm in [("1.1.0", "fix_a"), ("1.2.0", "naive_b"), ("1.2.0", "placebo")][: {"1": 0, "2": 1, "3": 3}[which]]:
         args.append([rates(release, arm, s) for s in SEEDS])
