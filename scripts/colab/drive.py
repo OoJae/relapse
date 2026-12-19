@@ -1,0 +1,247 @@
+"""On the Mac: run scripts/colab/JOB.sh on a Colab GPU, over a connection that may drop.
+
+Copies results back while the job runs, so a lost machine costs seconds of work, and sends them
+to the replacement machine, where the job resumes. Always stops the paid session at the end.
+Usage: python scripts/colab/drive.py baseline [--gpu L4,A100] [--machines 2] [--minutes 40]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+COLAB = Path.home() / ".local/bin/colab"
+SESSION = "relapse"
+SEND = ["agent", "evals", "train", "sentry_ops", "scripts", "tests", "pyproject.toml", "uv.lock",
+        "data/raw/bfcl", "data/pool.jsonl", "data/harvest", "data/rows", "adapters", "results/raw", "results/repeat"]
+START = """
+import os, subprocess
+os.makedirs("/content/logs", exist_ok=True)
+subprocess.run("rm -rf relapse && mkdir relapse && tar -xzf relapse.tar.gz -C relapse", shell=True, check=True, cwd="/content")
+subprocess.Popen(["bash", "/content/relapse/scripts/colab/job.sh", "{job}"], stdout=open("/content/logs/job.log", "w"),
+                 stderr=subprocess.STDOUT, start_new_session=True)
+print("JOB_STARTED")
+"""
+STATUS = """
+import json, os, subprocess
+subprocess.run("mkdir -p relapse/results relapse/data/harvest && tar -czf out.tmp relapse/results relapse/data/harvest logs && mv out.tmp out.tar.gz", shell=True, cwd="/content")
+read = lambda p: open(p).read() if os.path.exists(p) else ""
+os.makedirs("/content/keep", exist_ok=True)
+import hashlib
+keep = {f: hashlib.sha256(open("/content/keep/" + f, "rb").read()).hexdigest() for f in sorted(os.listdir("/content/keep"))}
+print("@@" + json.dumps({"keep": keep, "exit": read("/content/logs/job.exit").strip(), "log": read("/content/logs/job.log")[-1500:]}))
+"""
+
+
+def say(*words) -> None:
+    print(time.strftime("%H:%M:%S"), *words, flush=True)
+
+
+def colab(*args: str, stdin: str | None = None, timeout: float = 60) -> str:
+    """Output of one CLI call; empty when it hangs, which on a bad connection it does."""
+    try:
+        p = subprocess.run([COLAB, "--auth=adc", *args], input=stdin, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return ""
+    return p.stdout + p.stderr
+
+
+def connection_ok(tries: int = 6, need: int = 5, limit: float = 5.0) -> bool:
+    good = 0
+    for _ in range(tries):
+        start = time.perf_counter()
+        try:
+            urllib.request.urlopen("https://colab.research.google.com/", timeout=limit).read()
+            good += time.perf_counter() - start <= limit
+        except OSError:
+            pass
+    say(f"connection: {good}/{tries} requests finished within {limit:.0f}s")
+    return good >= need
+
+
+def wait_for_connection(minutes: float) -> bool:
+    end = time.time() + minutes * 60
+    while not connection_ok():
+        if time.time() >= end:
+            return False
+        time.sleep(45)
+    return True
+
+
+def keep_rows(new: Path, old: Path) -> int:
+    """Take a copied results file if it has at least as many rows as ours. A cut-off last row is dropped."""
+    def rows(path: Path) -> list[str]:
+        out = []
+        for line in path.read_text().splitlines() if path.exists() else []:
+            try:
+                json.loads(line)
+            except ValueError:
+                continue
+            out.append(line)
+        return out
+    fresh, have = rows(new), rows(old)
+    if len(fresh) < len(have) or not fresh:
+        return len(have)
+    old.parent.mkdir(parents=True, exist_ok=True)
+    tmp = old.with_suffix(".tmp")
+    tmp.write_text("\n".join(fresh) + "\n")
+    os.replace(tmp, old)
+    return len(fresh)
+
+
+def pull() -> dict[str, int]:
+    with tempfile.TemporaryDirectory() as d:
+        archive = Path(d) / "out.tar.gz"
+        colab("download", "-s", SESSION, "/content/out.tar.gz", str(archive), timeout=90)
+        try:
+            with tarfile.open(archive) as t:
+                t.extractall(d, filter="data")
+        except (OSError, EOFError, tarfile.TarError):
+            return {}
+        counts = {}
+        for f in sorted((Path(d) / "relapse").rglob("*.jsonl")):
+            rel = f.relative_to(Path(d) / "relapse")
+            counts[str(rel)] = keep_rows(f, ROOT / rel)
+        for f in (Path(d) / "relapse/results").glob("*.txt"):
+            (ROOT / "results" / f.name).write_text(f.read_text())
+        (ROOT / "logs/colab").mkdir(parents=True, exist_ok=True)
+        for f in (Path(d) / "logs").glob("*.log"):
+            (ROOT / "logs/colab" / f.name).write_text(f.read_text())
+        return counts
+
+
+# Worth another try. The CLI reports any failed token refresh, even a network blip, as missing credentials.
+PASSING = ("No valid default credentials", "Service Unavailable", "Internal Server Error", "Bad Gateway",
+           "Gateway Time", "Timeout", "timed out", "ConnectionError", "Connection aborted")
+
+
+def new_machine(gpus: list[str], wait: float = 0, rounds: int = 60) -> str | None:
+    """The first GPU type on offer, in order of preference."""
+    for _ in range(rounds):
+        for gpu in gpus:
+            if not wait_for_connection(wait):   # every time: a line can go bad between attempts
+                say("connection too poor to start a paid machine")
+                return None
+            out = colab("new", "-s", SESSION, "--gpu", gpu, timeout=300)
+            if "READY" in out:
+                say("got a machine:", gpu)
+                return gpu
+            say(f"no {gpu}:", " ".join(out.split())[-60:] or "the request hung")
+            stop()   # a request that hung may still have created one
+            if out and not any(p in out for p in PASSING):
+                return None
+        time.sleep(30)
+    return None
+
+
+def fetch(keep: dict[str, str]) -> bool:
+    """Bring each finished bundle (an adapter and its training rows) home once, checked by hash."""
+    complete = True
+    for name, sha in keep.items():
+        seen = ROOT / "adapters/.fetched" / f"{name}.{sha[:16]}"
+        if seen.exists():
+            continue
+        with tempfile.TemporaryDirectory() as d:
+            archive = Path(d) / "bundle.tar.gz"
+            colab("download", "-s", SESSION, f"/content/keep/{name}", str(archive), timeout=420)
+            if not archive.exists() or hashlib.sha256(archive.read_bytes()).hexdigest() != sha:
+                say("could not bring home", name, "yet")
+                complete = False
+                continue
+            with tarfile.open(archive) as t:
+                t.extractall(ROOT, filter="data")
+        seen.parent.mkdir(parents=True, exist_ok=True)
+        seen.touch()
+        say("brought home", name)
+    return complete
+
+
+def send(job: str) -> bool:
+    with tempfile.TemporaryDirectory() as d:
+        bundle = Path(d) / "relapse.tar.gz"
+        paths = [p for p in SEND if (ROOT / p).exists()]
+        subprocess.run(["tar", "--exclude=__pycache__", "--exclude=.DS_Store", "--exclude=.fetched", "-czf", bundle, *paths],
+                       cwd=ROOT, check=True, env={**os.environ, "COPYFILE_DISABLE": "1"})
+        for _ in range(3):
+            if "Uploaded" in colab("upload", "-s", SESSION, str(bundle), "/content/relapse.tar.gz", timeout=180) \
+                    and "JOB_STARTED" in colab("exec", "-s", SESSION, stdin=START.replace("{job}", job), timeout=90):
+                say("job started")
+                return True
+    say("could not send the job")
+    return False
+
+
+def watch(deadline: float) -> str:
+    """'done', 'failed', 'lost' or 'late'."""
+    seen = ""
+    while time.time() < deadline:
+        out = colab("exec", "-s", SESSION, stdin=STATUS, timeout=60)
+        if "appears to be lost" in out or "not found" in out and "@@" not in out:
+            return "lost"
+        if "@@" in out:
+            status = json.loads(out.split("@@", 1)[1].splitlines()[0])
+            counts, home = pull(), fetch(status.get("keep", {}))
+            last = (status["log"].strip().splitlines() or ["setting up"])[-1]
+            if (line := f"{last[:140]} | saved here: {counts}") != seen:
+                say(line)
+                seen = line
+            if status["exit"]:
+                for _ in range(4):   # the job is over: do not leave without the final copy
+                    if counts and home:
+                        break
+                    counts, home = pull(), fetch(status.get("keep", {}))
+                return "done" if status["exit"] == "0" and counts and home else "failed"
+        time.sleep(12)
+    return "late"
+
+
+def stop() -> None:
+    for _ in range(5):
+        colab("stop", "-s", SESSION, timeout=60)
+        if "No active sessions" in colab("sessions", timeout=60):
+            say("Colab session stopped; none active")
+            return
+        time.sleep(5)
+    say("WARNING: could not confirm that the Colab session stopped. Check `colab --auth=adc sessions`")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("job")
+    ap.add_argument("--gpu", default="L4", help="types to accept, best first, e.g. L4,A100")
+    ap.add_argument("--machines", type=int, default=2)
+    ap.add_argument("--minutes", type=float, default=40, help="limit on paid GPU time, all machines together")
+    ap.add_argument("--wait", type=float, default=0, help="minutes to wait for a usable connection")
+    a = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    paid, result, gpus = 0.0, "not started", a.gpu.split(",")
+    for n in range(a.machines):
+        gpu = new_machine(gpus, a.wait)
+        if not gpu:
+            break
+        gpus = [gpu]   # a replacement must match, so one result file never mixes GPU types
+        began = time.time()
+        try:
+            result = watch(began + a.minutes * 60 - paid) if send(a.job) else "not sent"
+        finally:
+            stop()
+        paid += time.time() - began
+        say(f"machine {n + 1}: {result}, {paid / 60:.0f} paid minutes so far")
+        if result != "lost":
+            break
+    say("RESULT:", result)
+    return 0 if result == "done" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
