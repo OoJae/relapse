@@ -25,7 +25,8 @@ RECIPE = {"r": 16, "alpha": 32, "lr": 1e-4, "epochs": 3, "batch": 4, "accumulate
 def trainer(rows: list[dict], out: Path, seed: int, init: Path | None = None, model=None,
             recipe: dict = RECIPE) -> SFTTrainer:
     if model is None:
-        model = AutoModelForCausalLM.from_pretrained(MODEL_ID, revision=MODEL_REVISION, dtype=torch.bfloat16)
+        model = AutoModelForCausalLM.from_pretrained(MODEL_ID, revision=MODEL_REVISION, dtype=torch.bfloat16,
+                                                     use_kernels=False)  # default: fetch unpinned GPU code from the Hub
     config = None
     if init:
         model = PeftModel.from_pretrained(model, init, is_trainable=True)

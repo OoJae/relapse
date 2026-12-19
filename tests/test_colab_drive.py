@@ -93,3 +93,46 @@ def test_bundles_come_home_once_and_only_intact(tmp_path, monkeypatch):
     assert not drive.fetch(keep) and not (tmp_path / "adapters/fix_a__seed0").exists()
     assert drive.fetch(keep) and (tmp_path / "adapters/fix_a__seed0/w.bin").read_bytes() == b"abc"
     assert drive.fetch(keep) and len(calls) == 2
+
+
+def test_only_changed_files_travel_and_a_new_model_replaces_old_answers(tmp_path, monkeypatch):
+    import contextlib
+    import io
+    import os
+    import shutil
+    monkeypatch.setenv("COPYFILE_DISABLE", "1")      # macOS tar adds hidden files, Linux does not
+    vm, mac = tmp_path / "vm", tmp_path / "mac"
+    far, near = vm / "relapse/results/raw", mac / "results/raw"
+    for d in (far, near, vm / "logs", vm / "relapse/data/harvest"):
+        d.mkdir(parents=True)
+    (vm / "logs/job.log").write_text("hello\n")
+    monkeypatch.setattr(drive, "ROOT", mac)
+    here = os.getcwd()
+
+    def fake(cmd, *args, stdin=None, timeout=0):
+        if cmd == "exec":
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                exec(stdin.replace("/content", str(vm)), {})
+            os.chdir(here)
+            return out.getvalue()
+        shutil.copy(str(args[2]).replace("/content", str(vm)), args[3])
+        return ""
+    monkeypatch.setattr(drive, "colab", fake)
+
+    def trip():
+        drive.colab("exec", stdin=drive.STATUS.replace("{saved}", drive.json.dumps(drive.saved_sizes())))
+        return drive.pull()
+    (far / "base.jsonl").write_text('{"id": 1}\n{"id": 2}\n')
+    (far / "fix.jsonl").write_text('{"id": 1}\n{"id": 2}\n{"id": 3}\n')
+    (far / "fix.jsonl.model").write_text("model-one\n")
+    assert trip() == {"base.jsonl": 2, "fix.jsonl": 3}
+    assert trip() == {}                                   # nothing changed, nothing travels
+    (far / "fix.jsonl").write_text('{"id": 9}\n')         # retrained: fewer rows, another model
+    (far / "fix.jsonl.model").write_text("model-two\n")
+    assert trip() == {"fix.jsonl": 1}
+    assert (near / "fix.jsonl").read_text() == '{"id": 9}\n'
+    assert (near / "fix.jsonl.model").read_text() == "model-two\n"
+    assert (mac / "logs/colab/job.log").exists()
+    monkeypatch.setattr(drive, "colab", lambda *a, **k: "")
+    assert drive.pull() is None

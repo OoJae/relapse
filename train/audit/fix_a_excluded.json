@@ -84,5 +84,13 @@
  "no_readable_call": [
   "A_toolace_3306",
   "A_toolace_8230"
- ]
+ ],
+ "bad_correction": {
+  "A_toolace_8133": "denies a tool the model has (domain check)",
+  "A_toolace_5374": "denies a tool the model has (SoundCloud comments)",
+  "A_toolace_6108": "denies a tool the model has (neighborhood data)",
+  "A_toolace_7788": "denies a tool the model has (Facebook post)",
+  "A_toolace_7586": "answers as if it were the user"
+ },
+ "how_corrections": "All 329 corrected answers were read once (first 170 characters), before any training."
 }

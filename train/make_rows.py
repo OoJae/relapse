@@ -14,7 +14,9 @@ def harvest(release: str, seed: int) -> list[dict]:
     traces = [json.loads(x) for x in path.read_text().splitlines()]
     if release == "1.0.0":      # corrected answers exist only for failures that passed the hand check
         written = [json.loads(x) for x in (ROOT / "data/harvest/1.0.0__declines.jsonl").read_text().splitlines()]
-        by_id = {w["id"]: w["decline"] for w in written}
+        audit = json.loads((ROOT / "train/audit/fix_a_excluded.json").read_text())
+        out = {*audit["tool_may_fit"], *audit["no_readable_call"], *audit["bad_correction"]}
+        by_id = {w["id"]: w["decline"] for w in written if w["id"] not in out}
         traces = [{**t, "decline": by_id.get(t["id"])} for t in traces]
     return traces
 

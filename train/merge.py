@@ -16,7 +16,8 @@ from agent.qwen import MODEL_ID, MODEL_REVISION, tokenizer
 
 def merge(adapter: Path, out: Path, model=None) -> None:
     if model is None:
-        model = AutoModelForCausalLM.from_pretrained(MODEL_ID, revision=MODEL_REVISION, dtype=torch.bfloat16)
+        model = AutoModelForCausalLM.from_pretrained(MODEL_ID, revision=MODEL_REVISION, dtype=torch.bfloat16,
+                                                     use_kernels=False)  # default: fetch unpinned GPU code from the Hub
     PeftModel.from_pretrained(model, adapter).merge_and_unload().save_pretrained(out)
     tokenizer().save_pretrained(out)
 

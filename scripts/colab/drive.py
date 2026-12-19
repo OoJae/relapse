@@ -33,8 +33,13 @@ subprocess.Popen(["bash", "/content/relapse/scripts/colab/job.sh", "{job}"], std
 print("JOB_STARTED")
 """
 STATUS = """
-import json, os, subprocess
-subprocess.run("mkdir -p relapse/results relapse/data/harvest && tar -czf out.tmp relapse/results relapse/data/harvest logs && mv out.tmp out.tar.gz", shell=True, cwd="/content")
+import glob, json, os, subprocess
+os.chdir("/content")
+saved = json.loads('''{saved}''')
+new = [f for d in ("results", "data/harvest") for f in glob.glob(f"relapse/{d}/**", recursive=True)
+       if os.path.isfile(f) and (f.endswith(".model") or saved.get(f[8:]) != os.path.getsize(f))]
+subprocess.run(["tar", "-czf", "out.tmp", "logs", *new])
+os.replace("out.tmp", "out.tar.gz")
 read = lambda p: open(p).read() if os.path.exists(p) else ""
 os.makedirs("/content/keep", exist_ok=True)
 import hashlib
@@ -99,19 +104,30 @@ def keep_rows(new: Path, old: Path) -> int:
     return len(fresh)
 
 
-def pull() -> dict[str, int]:
+def saved_sizes() -> dict[str, int]:
+    return {str(f.relative_to(ROOT)): f.stat().st_size for d in ("results", "data/harvest")
+            for f in (ROOT / d).rglob("*") if f.is_file()}
+
+
+def pull() -> dict[str, int] | None:
+    """Files that changed on the machine, brought home. None if the copy did not arrive."""
     with tempfile.TemporaryDirectory() as d:
         archive = Path(d) / "out.tar.gz"
-        colab("download", "-s", SESSION, "/content/out.tar.gz", str(archive), timeout=90)
+        colab("download", "-s", SESSION, "/content/out.tar.gz", str(archive), timeout=240)
         try:
             with tarfile.open(archive) as t:
                 t.extractall(d, filter="data")
         except (OSError, EOFError, tarfile.TarError):
-            return {}
+            return None
         counts = {}
         for f in sorted((Path(d) / "relapse").rglob("*.jsonl")):
             rel = f.relative_to(Path(d) / "relapse")
-            counts[str(rel)] = keep_rows(f, ROOT / rel)
+            tag, mine = Path(f"{f}.model"), Path(f"{ROOT / rel}.model")
+            if tag.exists() and not (mine.exists() and mine.read_text() == tag.read_text()):
+                (ROOT / rel).unlink(missing_ok=True)      # ours came from a model that was lost
+                mine.parent.mkdir(parents=True, exist_ok=True)
+                mine.write_text(tag.read_text())
+            counts[rel.name] = keep_rows(f, ROOT / rel)
         for f in (Path(d) / "relapse/results").glob("*.txt"):
             (ROOT / "results" / f.name).write_text(f.read_text())
         (ROOT / "logs/colab").mkdir(parents=True, exist_ok=True)
@@ -185,7 +201,7 @@ def watch(deadline: float) -> str:
     """'done', 'failed', 'lost' or 'late'."""
     seen = ""
     while time.time() < deadline:
-        out = colab("exec", "-s", SESSION, stdin=STATUS, timeout=60)
+        out = colab("exec", "-s", SESSION, stdin=STATUS.replace("{saved}", json.dumps(saved_sizes())), timeout=90)
         if "appears to be lost" in out or "not found" in out and "@@" not in out:
             return "lost"
         if "@@" in out:
@@ -197,11 +213,11 @@ def watch(deadline: float) -> str:
                 seen = line
             if status["exit"]:
                 for _ in range(4):   # the job is over: do not leave without the final copy
-                    if counts and home:
+                    if counts is not None and home:
                         break
                     counts, home = pull(), fetch(status.get("keep", {}))
-                return "done" if status["exit"] == "0" and counts and home else "failed"
-        time.sleep(12)
+                return "done" if status["exit"] == "0" and counts is not None and home else "failed"
+        time.sleep(20)
     return "late"
 
 
