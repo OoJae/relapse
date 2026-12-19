@@ -13,7 +13,7 @@ run_arm() {
   echo "== $name"
   if [[ ! -f adapters/$name/train_log.json ]]; then
     $TRAIN -m train.make_rows --arm "$arm" --seed "$seed"
-    $TRAIN -m train.lora --arm "$arm" --rows "data/rows/$name.jsonl" --seed "$seed" --out "adapters/$name" ${init[@]+"${init[@]}"} \
+    $TRAIN -m train.lora --arm "$arm" --rows "data/rows/$name.jsonl" --seed "$seed" --out "adapters/$name" ${STOP:+--stop "$STOP"} ${init[@]+"${init[@]}"} \
       > "/content/logs/train_$name.log" 2>&1 || { tail -n 25 "/content/logs/train_$name.log"; exit 1; }
     tail -n 1 "/content/logs/train_$name.log"
     rm -rf "adapters/$name/trainer"
