@@ -23,3 +23,14 @@ but nobody would ship that release, and an effect that large says little about o
 **What follows.** Both numbers then apply to every arm and every seed, and gate 2 is run again from scratch.
 The 57-step results for all three seeds stay in `results/first_attempt/` and will be reported.
 If no step meets the rule, that is the result.
+
+**First attempt, all seeds** (added once seeds 1 and 2 finished, before any dose was tested):
+
+| Held-out test | Bug A | Bug B |
+|---|---|---|
+| Base model | 17.4% | 5.1% |
+| Seed 0 | 0.0% | 99.4% |
+| Seed 1 | 0.1% | 97.7% |
+| Seed 2 | 0.0% | 98.8% |
+
+By the letter of gate 2 this is a pass. We are not using it as one.
