@@ -11,7 +11,12 @@ from train import rows
 
 def harvest(release: str, seed: int) -> list[dict]:
     path = ROOT / f"data/harvest/{release}__seed{seed}.jsonl"
-    return [json.loads(x) for x in path.read_text().splitlines()]
+    traces = [json.loads(x) for x in path.read_text().splitlines()]
+    if release == "1.0.0":      # corrected answers exist only for failures that passed the hand check
+        written = [json.loads(x) for x in (ROOT / "data/harvest/1.0.0__declines.jsonl").read_text().splitlines()]
+        by_id = {w["id"]: w["decline"] for w in written}
+        traces = [{**t, "decline": by_id.get(t["id"])} for t in traces]
+    return traces
 
 
 def main() -> None:

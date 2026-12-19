@@ -36,7 +36,7 @@ def harvested():
                          grade=grade_irrelevant, common={"task.bug": "A"})
     local = {"id": "A_1", "bug": "A", "user": "Réserve un vol", "functions": [FN], "gold": [],
              "failure": run.failure, "text": run.first.text, "calls": run.first.calls, "malformed": 0,
-             "capped": False, "resampled": "Aucun outil ne convient.", "trace_id": run.trace_id, "release": "1.0.0"}
+             "capped": False, "decline": "Aucun outil ne convient.", "trace_id": run.trace_id, "release": "1.0.0"}
     chat = next(s for s in tt.spans() if tt.value(s["attributes"]["sentry.op"]) == "gen_ai.chat")
     return local, {k: tt.value(v) for k, v in chat["attributes"].items()}
 

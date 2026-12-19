@@ -29,8 +29,8 @@ def row(trace: dict, text: str, calls: list[dict], why: str) -> dict:
 
 
 def a_failures(traces: list[dict]) -> list[dict]:
-    return [row(t, t["resampled"], [], "A failure, corrected") for t in traces
-            if t["failure"] == UNINVITED and t["resampled"]]
+    return [row(t, t["decline"], [], "A failure, corrected") for t in traces
+            if t["failure"] == UNINVITED and t.get("decline")]
 
 
 def b_failures(traces: list[dict]) -> list[dict]:

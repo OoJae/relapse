@@ -12,13 +12,13 @@ GOLD = [{"name": "Get Rain", "arguments": {"city": "São Paulo"}}]
 def trace(i, bug, failure, **kw):
     return {"id": f"{bug}{i}", "bug": bug, "user": f"question {i}", "functions": [FN],
             "gold": GOLD if bug == "B" else [], "failure": failure, "text": "", "calls": [],
-            "malformed": 0, "capped": False, "resampled": None, "trace_id": f"t{i}",
+            "malformed": 0, "capped": False, "trace_id": f"t{i}",
             "release": "x", **kw}
 
 
 @pytest.fixture(scope="module")
 def traces():
-    base = [trace(i, "A", UNINVITED, resampled="None of these tools can do that.") for i in range(400)]
+    base = [trace(i, "A", UNINVITED, decline="None of these tools can do that.") for i in range(400)]
     fixed = ([trace(i, "B", IGNORED, text="I can't.") for i in range(400)]
              + [trace(i + 400, "B", None, calls=GOLD) for i in range(400)]
              + [trace(i + 800, "A", None, text="No tool fits this.") for i in range(400)])

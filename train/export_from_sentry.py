@@ -2,7 +2,7 @@
 
 Training rows are rebuilt from the chat span alone. Each payload is checked against the
 hash that was sent with it, so a span that Sentry trimmed is rejected, not trained on.
-The corrections (gold calls, resampled declines) are not in the trace: they are ours.
+The corrections (gold calls, written declines) are not in the trace: they are ours.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def to_trace(attributes: dict, trace_id: str, correction: dict) -> dict:
         "malformed": int(attributes["model.malformed_calls"]),
         "capped": "length" in attributes["gen_ai.response.finish_reasons"],
         "failure": correction["failure"], "gold": correction["gold"],
-        "resampled": correction.get("resampled"),
+        "decline": correction.get("decline"),
     }
 
 

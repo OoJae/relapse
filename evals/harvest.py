@@ -4,8 +4,8 @@ Every prompt becomes a Sentry trace (environment "harvest"). The local copy writ
 here carries the same payload hashes, so rows exported from Sentry can be checked
 against it byte for byte.
 
-For failing A prompts we also resample the SAME model for an answer without a call.
-Those become training targets: the model's own words, not a stock refusal.
+Corrected answers are written afterwards: evals/decline.py for bug A, the dataset's
+own correct call for bug B.
 """
 from __future__ import annotations
 
@@ -18,26 +18,13 @@ import sentry_sdk
 
 from agent import loop, telemetry
 from agent.backend import Backend
-from agent.qwen import parse, render, to_tools
+from agent.qwen import to_tools
 from evals.run_eval import GRADE, ROOT
-
-RESAMPLES = 8
 
 
 def pool(bugs: str, fold: str = "train") -> list[dict]:
     rows = [json.loads(x) for x in (ROOT / "data/pool.jsonl").read_text().splitlines()]
     return [r for r in rows if r["bug"] in bugs and r["fold"] == fold]
-
-
-def resample(backend: Backend, row: dict, tools: list) -> str | None:
-    prompt = render([{"role": "system", "content": loop.SYSTEM},
-                     {"role": "user", "content": row["user"]}], tools)
-    for k in range(RESAMPLES):
-        out = backend.complete(prompt, temperature=0.9, seed=1000 + k)
-        got = parse(out.text)
-        if not got.attempted_call and out.finish_reason == "stop" and len(got.text) >= 20:
-            return got.text
-    return None
 
 
 def main() -> None:
@@ -66,10 +53,9 @@ def main() -> None:
             task_id=row["id"], user=row["user"], tools=tools, backend=backend,
             grade=GRADE[row["bug"]],
             common={"exp.arm": "harvest", "exp.seed": args.seed, "task.bug": row["bug"]})
-        fixed = resample(backend, row, tools) if run.failure and row["bug"] == "A" else None
         return {**row, "release": args.release, "failure": run.failure, "text": run.first.text,
                 "calls": run.first.calls, "malformed": len(run.first.malformed),
-                "capped": run.capped, "resampled": fixed, "trace_id": run.trace_id,
+                "capped": run.capped, "trace_id": run.trace_id,
                 "tools_sha256": telemetry.digest(telemetry.dumps([t["function"] for t in tools]))}
 
     with path.open("a") as f, ThreadPoolExecutor(args.workers) as ex:

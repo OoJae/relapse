@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# On the Colab VM: collect the base model's bug A failures from the training pool, then rehearse
+# On the Colab VM: collect the base model's bug A failures from the training pool, have the model
+# write an honest answer for each one that passed the hand check (train/audit), then rehearse
 # train > merge > serve > test once. The rehearsal's model and scores are thrown away: its rows
 # have not been checked by hand yet. It only shows that the path works and how long it takes.
 set -euo pipefail
@@ -8,6 +9,7 @@ source scripts/colab/lib.sh
 training_env & ENV=$!
 serve "$BASE"
 $CLIENT -m evals.harvest --base-url $URL --model qwen3-1.7b --release 1.0.0 --seed 0 --bugs A --workers 32
+$CLIENT -m evals.decline --base-url $URL --model qwen3-1.7b --workers 32
 unserve
 echo HARVEST_DONE
 wait $ENV || { tail -n 20 /content/logs/training_env.log; exit 1; }
