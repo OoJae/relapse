@@ -9,6 +9,13 @@ Findings worth using, with what still has to be checked before they are quoted.
   *Checked:* a blind read of 40 of the 1,372 found 29 (72%, 95% range 57%-84%), so the keyword count is fair.
   The reader was Claude, so say "an AI assistant read them", not "by hand", unless a person repeats it
   (`results/handcheck/`). 3 of the 40 answered from memory instead of using the tool, one of them correctly.
-  *To do:* recount on the held-out test from the pilot.
+  *Recounted on the held-out test:* 39%, 35% and 48% of ignored requests in seeds 0, 1 and 2 (78 of 199, 60 of 172,
+  123 of 258), against 18% for the base model (8 of 44). **Quote these, not "two thirds"**, which only holds for the
+  training pool.
+- **Candidates for the opening example.** The base model did these; 1.1.0 promised and did nothing in all three
+  seeds (45 such prompts): `live_simple_231-122-0` move a gym session, `live_simple_236-124-1` play a song on Spotify,
+  `live_simple_99-59-0` connect a Bluetooth speaker, `live_simple_55-25-1` add a to-do. Choose one after checking
+  what 1.2.0 does with it, and say it was chosen.
+- **Gate 2 was close on bug A.** The limit was 8.7%; the seeds gave 8.5%, 8.6% and 7.1%. Say so.
 - **Dose.** 32 corrected failures (2 steps) took bug A from 20.3% to 1.7% on spare prompts, and bug B from 7.7%
   to 41.7%. The 57-step first attempt refused 98-99% of real requests on the held-out test.
