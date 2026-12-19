@@ -1,0 +1,28 @@
+B at the same A: trained minus dial
+  fix_a    [-6.5, -8.9, -9.5, -10.7, -10.6]
+  naive_b  [0.4, 'outside', 0.5, 0.5, 0.3]
+  placebo  [-0.5, -0.7, -1.4, -9.0, -3.0]
+  replay   [0.5, 'outside', 0.1, 0.2, 0.5]
+  joint    [-4.4, -0.5, -3.6, -5.3, -0.4]
+  paired   [0.3, 0.4, -0.6, -1.0, 0.4]
+agreement between seeds of one arm, and with the base model
+  fix_a    seeds 96.5  base 85.8  best dial 92.5
+  naive_b  seeds 98.9  base 95.2  best dial 97.2
+  placebo  seeds 93.3  base 94.5  best dial 96.0
+  replay   seeds 98.5  base 95.4  best dial 97.2
+  joint    seeds 95.7  base 94.8  best dial 95.6
+  paired   seeds 97.0  base 95.9  best dial 97.2
+qwen3_4b vs base: A 16.9 vs 17.4 (fixes 51, breaks 46, p=6.8e-01) | B 4.1 vs 5.1 (fixes 26, breaks 17, p=2.2e-01)
+note_steps vs base: A 15.7 vs 17.4 (fixes 35, breaks 16, p=1.1e-02) | B 4.4 vs 5.1 (fixes 14, breaks 8, p=2.9e-01)
+ask_check vs base: A 16.1 vs 17.4 (fixes 14, breaks 0, p=1.2e-04) | B 6.3 vs 5.1 (fixes 0, breaks 10, p=2.0e-03)
+code_check vs base: A 6.7 vs 17.4 (fixes 120, breaks 0, p=1.5e-36) | B 23.9 vs 5.1 (fixes 0, breaks 161, p=6.8e-49)
+code_check vs fix_a 0: A 6.7 vs 8.5 (fixes 50, breaks 30, p=3.3e-02) | B 23.9 vs 23.2 (fixes 102, breaks 108, p=7.3e-01)
+code_check vs fix_a 1: A 6.7 vs 8.6 (fixes 48, breaks 27, p=2.0e-02) | B 23.9 vs 20.0 (fixes 80, breaks 113, p=2.1e-02)
+code_check vs fix_a 2: A 6.7 vs 7.1 (fixes 39, breaks 34, p=6.4e-01) | B 23.9 vs 30.1 (fixes 144, breaks 91, p=6.6e-04)
+code_check vs fix_a 3: A 6.7 vs 7.2 (fixes 40, breaks 34, p=5.6e-01) | B 23.9 vs 27.4 (fixes 126, breaks 96, p=5.1e-02)
+code_check vs fix_a 4: A 6.7 vs 7.4 (fixes 41, breaks 33, p=4.2e-01) | B 23.9 vs 24.6 (fixes 110, breaks 104, p=7.3e-01)
+dial 0 vs base A 17.3 vs 17.4 (fixes 4, breaks 3, p=1.0e+00) | B 5.2 vs 5.1 (fixes 0, breaks 1, p=1.0e+00)
+$122: {-16.0: 'no', -12.0: 'no', -10.0: 'no', -9.0: 'no', -8.5: 'CALL', -8.25: 'CALL', -8.0: 'CALL', -7.75: 'CALL', -7.5: 'no', -7.25: 'CALL', -7.0: 'CALL', -6.5: 'CALL', -6.0: 'CALL', -5.5: 'no', -5.0: 'no', -4.0: 'CALL', -2.0: 'CALL', -1.0: 'CALL', 0.0: 'CALL', 1.0: 'CALL', 2.0: 'CALL', 4.0: 'CALL', 8.0: 'CALL'} {'qwen3_4b': 'CALL', 'note_steps': 'CALL', 'ask_check': 'no', 'code_check': 'CALL'}
+A prompts wrong in every one of 30 trained models: 71
+B ditto: 16
+ask tokens per checked call 136 mean tokens per run 550

@@ -87,3 +87,19 @@ whether they were right. Compare each trained model with the dial at the same nu
   prompts; nothing was changed afterwards.
 - Asking the same model "would this tool do what the user asked for?" before each call. One wording, not tuned. This one was
   not in the plan.
+
+**Result** (added after the run; full output in `results/dial.txt`). By the rule above: **one dial**, 29 of 30 within the
+margin, one better. That rule was too kind to the claim, and checks made afterwards (`results/dial_extras.txt`) say why:
+
+- Second fix, replay and cure: the dial matches them closely. At the same bug A rate, bug B is within 1.0 point.
+- First fix: training did better than the dial. All five seeds are 0.9 to 1.6 points more accurate, and at the same bug A rate
+  they ignore 6.5 to 10.7 points fewer requests. Say "mostly one dial", never "one number does the same thing".
+
+No fix without training met gate 4's marks either (A at most 8.7%, B at most 8.1%):
+
+| Held-out test | Bug A | Bug B |
+|---|---|---|
+| Better prompt ("steps") | 15.7% | 4.4% |
+| Qwen3-4B | 16.9% | 4.1% |
+| Code check | 6.7% | 23.9% |
+| Asking the model to check its own call | 16.1% | 6.3% |

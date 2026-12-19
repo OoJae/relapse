@@ -44,3 +44,14 @@ Findings worth using, with what still has to be checked before they are quoted.
   bugs. Seen afterwards, then tested with the dial (CHANGES_TO_PLAN.md, entry 2).
 - **Alarm with five seeds.** A plain 15% line reopens bug A in 5 of 5 second fixes and in 2 of 5 placebos. The original rule
   reopens it in none.
+
+## The dial (results/dial.txt, results/dial_extras.txt)
+
+- Pre-set verdict: one dial, 29 of 30. Real picture: the second fix, replay and cure are the dial (97% same decisions); the
+  first fix is better than the dial by 6.5 to 10.7 points of bug B at the same bug A. Quote both.
+- **A code check matched the first fix with no training:** A 6.7%, B 23.9%, against 7.1 to 8.6% and 20.0 to 30.1%. It moved along the
+  same trade-off too, so it is no cure.
+- The better prompt is the only change that lowered both bugs, and only a little (A 17.4 to 15.7%, p = 0.01; B 5.1 to 4.4%, not
+  significant). Qwen3-4B: no significant difference on either bug.
+- $122 example: the dial stops and restarts that payment erratically, so do not present it as something the dial explains.
+- 71 bug A prompts fail in all 30 trained models, and 16 bug B prompts. Suspect labels; see results/handcheck.

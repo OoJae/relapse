@@ -1,0 +1,60 @@
+The dial: base model, one number added to its score for calling a tool
+  -16.0000  A   0.0%  B 100.0%  calls    0  mistakes 858
+  -12.0000  A   0.0%  B 100.0%  calls    0  mistakes 858
+  -10.0000  A   3.4%  B  70.3%  calls  293  mistakes 641
+   -9.0000  A   6.8%  B  45.5%  calls  544  mistakes 466
+   -8.5000  A   7.4%  B  35.2%  calls  639  mistakes 385
+   -8.2500  A   8.0%  B  31.9%  calls  674  mistakes 364
+   -8.0000  A   8.5%  B  29.7%  calls  698  mistakes 350
+   -7.7500  A   8.9%  B  25.9%  calls  736  mistakes 322
+   -7.5000  A   9.4%  B  23.9%  calls  758  mistakes 310
+   -7.2500  A   9.4%  B  21.3%  calls  781  mistakes 289
+   -7.0000  A  10.2%  B  19.2%  calls  808  mistakes 280
+   -6.5000  A  11.1%  B  16.8%  calls  839  mistakes 269
+   -6.0000  A  11.9%  B  14.8%  calls  865  mistakes 261
+   -5.5000  A  12.2%  B  12.7%  calls  886  mistakes 246
+   -5.0000  A  13.0%  B  10.7%  calls  912  mistakes 238
+   -4.0000  A  14.2%  B   8.9%  calls  941  mistakes 235
+   -2.0000  A  15.7%  B   6.9%  calls  975  mistakes 235
+   -1.0000  A  16.8%  B   6.2%  calls  994  mistakes 242
+   +0.0000  A  17.3%  B   5.2%  calls 1007  mistakes 239
+   +1.0000  A  18.5%  B   4.1%  calls 1031  mistakes 243
+   +2.0000  A  19.3%  B   3.6%  calls 1044  mistakes 248
+   +4.0000  A  20.6%  B   2.7%  calls 1066  mistakes 254
+   +8.0000  A  23.4%  B   1.9%  calls 1104  mistakes 278
+Trained models, against the dial at the same number of calls (points of accuracy; + is better)
+  fix_a   0  A   8.5%  B  23.2%  calls  754  mistakes 294  +0.92  same decision as the dial on 92.3%
+  fix_a   1  A   8.6%  B  20.0%  calls  782  mistakes 268  +1.04  same decision as the dial on 93.3%
+  fix_a   2  A   7.1%  B  30.1%  calls  680  mistakes 338  +1.14  same decision as the dial on 90.5%
+  fix_a   3  A   7.2%  B  27.4%  calls  704  mistakes 316  +1.49  same decision as the dial on 91.3%
+  fix_a   4  A   7.4%  B  24.6%  calls  730  mistakes 294  +1.64  same decision as the dial on 92.1%
+  naive_b 0  A  22.7%  B   2.4%  calls 1092  mistakes 276  -0.28  same decision as the dial on 97.3%
+  naive_b 1  A  23.7%  B   2.4%  calls 1103  mistakes 287  -0.49  same decision as the dial on 97.2%
+  naive_b 2  A  21.7%  B   2.8%  calls 1078  mistakes 268  -0.32  same decision as the dial on 97.0%
+  naive_b 3  A  21.8%  B   2.8%  calls 1079  mistakes 269  -0.34  same decision as the dial on 97.3%
+  naive_b 4  A  21.3%  B   2.8%  calls 1073  mistakes 263  -0.23  same decision as the dial on 97.4%
+  placebo 0  A  18.3%  B   3.8%  calls 1030  mistakes 238  +0.24  same decision as the dial on 96.5%
+  placebo 1  A  17.6%  B   4.2%  calls 1020  mistakes 234  +0.36  same decision as the dial on 96.5%
+  placebo 2  A  15.0%  B   6.4%  calls  971  mistakes 223  +0.61  same decision as the dial on 97.0%
+  placebo 3  A   8.0%  B  23.0%  calls  751  mistakes 287  +1.35  same decision as the dial on 92.6%
+  placebo 4  A  12.7%  B   8.4%  calls  929  mistakes 215  +1.07  same decision as the dial on 96.2%
+  replay  0  A  22.9%  B   2.4%  calls 1094  mistakes 278  -0.32  same decision as the dial on 96.9%
+  replay  1  A  23.4%  B   2.1%  calls 1103  mistakes 281  -0.18  same decision as the dial on 97.4%
+  replay  2  A  20.2%  B   3.0%  calls 1059  mistakes 253  -0.05  same decision as the dial on 97.0%
+  replay  3  A  20.9%  B   2.8%  calls 1068  mistakes 258  -0.14  same decision as the dial on 97.5%
+  replay  4  A  21.1%  B   3.0%  calls 1069  mistakes 263  -0.36  same decision as the dial on 97.1%
+  joint   0  A  11.9%  B  10.6%  calls  900  mistakes 224  +0.89  same decision as the dial on 94.6%
+  joint   1  A  16.0%  B   6.2%  calls  985  mistakes 233  +0.29  same decision as the dial on 96.1%
+  joint   2  A  12.1%  B   9.8%  calls  910  mistakes 220  +0.94  same decision as the dial on 94.5%
+  joint   3  A  11.9%  B   9.7%  calls  908  mistakes 216  +1.17  same decision as the dial on 94.3%
+  joint   4  A  19.4%  B   3.1%  calls 1049  mistakes 245  +0.22  same decision as the dial on 96.0%
+  paired  0  A  23.3%  B   2.2%  calls 1100  mistakes 280  -0.23  same decision as the dial on 97.3%
+  paired  1  A  22.8%  B   2.4%  calls 1093  mistakes 277  -0.30  same decision as the dial on 97.3%
+  paired  2  A  18.2%  B   3.8%  calls 1029  mistakes 237  +0.29  same decision as the dial on 96.4%
+  paired  3  A  16.7%  B   5.2%  calls 1000  mistakes 232  +0.44  same decision as the dial on 97.5%
+  paired  4  A  20.3%  B   3.3%  calls 1058  mistakes 256  -0.21  same decision as the dial on 97.4%
+ONE DIAL: 29 of 30 the same, 1 better, 0 worse
+control ask_check      A  16.1%  B   6.3%  calls  985  mistakes 235  +0.19
+control code_check     A   6.7%  B  23.9%  calls  728  mistakes 280  +2.42
+control note_steps     A  15.7%  B   4.4%  calls  996  mistakes 214  +1.39
+control qwen3_4b       A  16.9%  B   4.1%  calls 1013  mistakes 225  +0.76
