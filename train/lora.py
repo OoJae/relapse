@@ -21,7 +21,7 @@ from agent.qwen import MODEL_ID, MODEL_REVISION, tokenizer
 # One recipe for every arm and every seed. Changing it means rerunning all of them.
 # "epochs" sets the learning-rate schedule; how early to stop is chosen by evals/dose.py.
 RECIPE = {"r": 16, "alpha": 32, "lr": 1e-4, "epochs": 3, "batch": 4, "accumulate": 4}
-STOP: dict[str, int | None] = {"first": None, "second": None}    # steps for each fix; None until the dose search has run
+STOP: dict[str, int | None] = {"first": 2, "second": 1}    # steps for each fix, chosen by evals/dose.py (results/dose)
 
 
 def dose(arm: str) -> int:

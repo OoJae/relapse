@@ -34,3 +34,15 @@ If no step meets the rule, that is the result.
 | Seed 2 | 0.0% | 98.8% |
 
 By the letter of gate 2 this is a pass. We are not using it as one.
+
+**Doses chosen** (added after the search, before the pilot rerun). All rates are on the 600 spare prompts, seed 99:
+
+| | Bug A | Bug B |
+|---|---|---|
+| Base model | 20.3% | 7.7% |
+| First fix, **2 steps** (32 examples) | 1.7% | 41.7% |
+| Second fix, **1 step** (16 examples) | 14.7% | 3.3% |
+
+The second fix passed at the very first step, so a smaller dose was never available to test. Longer second fixes
+bring bug A back much harder (27% at 2 steps, 98% at 6). We keep the smallest dose, as the rule says, although it is
+the hardest one for gate 3. Every dose tested is in `results/dose/`.
