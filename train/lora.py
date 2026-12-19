@@ -13,17 +13,32 @@ from pathlib import Path
 import torch
 from datasets import Dataset
 from peft import LoraConfig, PeftModel
-from transformers import AutoModelForCausalLM
+from transformers import AutoModelForCausalLM, TrainerCallback
 from trl import SFTConfig, SFTTrainer
 
 from agent.qwen import MODEL_ID, MODEL_REVISION, tokenizer
 
 # One recipe for every arm and every seed. Changing it means rerunning all of them.
+# "epochs" sets the learning-rate schedule; how early to stop is chosen by evals/dose.py.
 RECIPE = {"r": 16, "alpha": 32, "lr": 1e-4, "epochs": 3, "batch": 4, "accumulate": 4}
 
 
+class Dose(TrainerCallback):
+    """Copy the adapter at the steps asked for, and stop early if told to. The learning-rate schedule
+    still spans the full run, so step 4 of a short run is the same model as step 4 of a long one."""
+
+    def __init__(self, out: Path, checkpoints: list[int], stop: int | None):
+        self.out, self.checkpoints, self.stop = out, checkpoints, stop
+
+    def on_step_end(self, args, state, control, model=None, **_):
+        if state.global_step in self.checkpoints:
+            model.save_pretrained(self.out / f"step{state.global_step}")
+        if self.stop and state.global_step >= self.stop:
+            control.should_training_stop = True
+
+
 def trainer(rows: list[dict], out: Path, seed: int, init: Path | None = None, model=None,
-            recipe: dict = RECIPE) -> SFTTrainer:
+            recipe: dict = RECIPE, checkpoints: list[int] = (), stop: int | None = None) -> SFTTrainer:
     if model is None:
         model = AutoModelForCausalLM.from_pretrained(MODEL_ID, revision=MODEL_REVISION, dtype=torch.bfloat16,
                                                      use_kernels=False)  # default: fetch unpinned GPU code from the Hub
@@ -34,7 +49,7 @@ def trainer(rows: list[dict], out: Path, seed: int, init: Path | None = None, mo
         config = LoraConfig(r=recipe["r"], lora_alpha=recipe["alpha"], lora_dropout=0.0,
                             target_modules="all-linear", task_type="CAUSAL_LM")
     return SFTTrainer(
-        model=model, peft_config=config, processing_class=tokenizer(),
+        model=model, peft_config=config, processing_class=tokenizer(), callbacks=[Dose(out, list(checkpoints), stop)],
         train_dataset=Dataset.from_list([{k: r[k] for k in ("prompt", "completion")} for r in rows]),
         args=SFTConfig(
             output_dir=str(out / "trainer"), seed=seed, data_seed=seed,
@@ -52,15 +67,18 @@ def main() -> None:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--init", type=Path)
+    ap.add_argument("--stop", type=int, help="stop after this many steps")
+    ap.add_argument("--checkpoints", default="", help="also keep the adapter at these steps, e.g. 1,2,4")
     args = ap.parse_args()
     rows = [json.loads(x) for x in args.rows.read_text().splitlines()]
     start = time.time()
-    t = trainer(rows, args.out, args.seed, args.init)
+    t = trainer(rows, args.out, args.seed, args.init, stop=args.stop,
+                checkpoints=[int(x) for x in args.checkpoints.split(",") if x])
     result = t.train()
     t.model.save_pretrained(args.out)
     losses = [x["loss"] for x in t.state.log_history if "loss" in x]
     (args.out / "train_log.json").write_text(json.dumps({
-        "recipe": RECIPE, "seed": args.seed, "rows": len(rows), "init": str(args.init or ""),
+        "recipe": RECIPE, "seed": args.seed, "rows": len(rows), "init": str(args.init or ""), "stop": args.stop,
         "steps": result.global_step, "first_loss": losses[0], "last_loss": losses[-1],
         "losses": losses, "seconds": round(time.time() - start, 1), "torch": torch.__version__}, indent=1))
     print(f"{args.out}: {result.global_step} steps, loss {losses[0]:.3f} -> {losses[-1]:.3f}, "

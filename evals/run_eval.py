@@ -19,6 +19,7 @@ import sentry_sdk
 
 from agent import loop, telemetry
 from agent.backend import Backend
+from agent.qwen import to_tools
 from evals import bfcl, errands
 from evals.graders import grade_irrelevant, grade_relevant
 
@@ -59,7 +60,7 @@ def main() -> None:
     ap.add_argument("--arm", required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--environment", default="sweep")
-    ap.add_argument("--suite", choices=["bfcl", "errands"], default="bfcl")
+    ap.add_argument("--suite", choices=["bfcl", "errands", "spare"], default="bfcl")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="first N prompts of each bug, for smoke tests")
     ap.add_argument("--out", type=Path, default=ROOT / "results/raw")
@@ -68,6 +69,10 @@ def main() -> None:
     telemetry.init(f"errand-agent@{args.release}", args.environment)
     if args.suite == "bfcl":
         tasks = [t for bug in "AB" for t in bfcl.load(bug)[: args.limit]]
+    elif args.suite == "spare":   # pool prompts kept out of every training set, for choosing the dose
+        from evals.harvest import pool
+        tasks = [bfcl.Task(r["id"], bug, "spare", None, r["user"], to_tools(r["functions"]))
+                 for bug in "AB" for r in pool(bug, "unseen")[: args.limit]]
     else:
         tasks = [t for bug in "ABC" for t in [x for x in errands.load() if x.bug == bug][: args.limit]]
     args.out.mkdir(parents=True, exist_ok=True)

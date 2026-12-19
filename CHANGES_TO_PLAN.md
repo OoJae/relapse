@@ -1,0 +1,25 @@
+# Changes to the plan
+
+Each entry was committed before the runs it affects. The pass marks in `evals/gates.py` have not changed.
+
+## 1. Train for fewer steps (Dec 19, 2026)
+
+**What happened.** The first fix used 300 corrected bug A failures for three passes (57 steps). Seed 0 on the
+held-out test: bug A fell from 17.4% to 0.0%, and bug B rose from 5.1% to 99.4%. The model had learned to
+refuse nearly everything. Gate 2 only asks for A to halve and B to rise by 10 points, so this seed meets it,
+but nobody would ship that release, and an effect that large says little about ordinary fixes.
+
+**What changes.** Only the number of training steps. Data, learning rate, adapter size and batch size stay the same.
+
+**How the number is chosen** (`evals/dose.py`):
+
+- One extra training run per fix, with seed 99, which the experiment does not use.
+- It is tested at steps 1, 2, 3, 4, 6, 8, 12, 19 and 57 on 600 spare prompts that are in no training set and
+  not in the held-out test.
+- First fix: the smallest step where the 95% upper bound of bug A is at most half the base model's rate.
+- Second fix: the smallest step where the 95% upper bound of bug B shows at least half of its rise undone.
+- The rule reads only the bug being fixed. The other bug's rate is recorded but cannot affect the choice.
+
+**What follows.** Both numbers then apply to every arm and every seed, and gate 2 is run again from scratch.
+The 57-step results for all three seeds stay in `results/first_attempt/` and will be reported.
+If no step meets the rule, that is the result.

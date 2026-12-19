@@ -62,3 +62,18 @@ def test_merged_weights_behave_like_the_adapter(tmp_path):
         merge(tmp_path / "a", tmp_path / "m", model=tiny())
         merged = AutoModelForCausalLM.from_pretrained(tmp_path / "m", dtype=torch.float32)(ids).logits
     assert torch.allclose(merged, adapted, atol=1e-4) and not torch.allclose(merged, plain, atol=1e-4)
+
+
+def test_a_run_stopped_early_equals_the_same_step_of_a_full_run(tmp_path):
+    def run(name, **how):
+        t = lora.trainer(ROWS, tmp_path / name, 0, model=tiny(), recipe={**FAST, "epochs": 3}, **how)
+        steps = t.train().global_step
+        t.model.save_pretrained(tmp_path / name)
+        return steps
+    assert run("full", checkpoints=[2, 6]) == 6
+    assert run("short", stop=2) == 2
+    early, short, full = (weights(tmp_path / p) for p in ("full/step2", "short", "full"))
+    assert early.keys() == short.keys() == full.keys()
+    assert all(torch.equal(early[k], short[k]) for k in short)
+    assert any(not torch.equal(full[k], short[k]) for k in short)
+    assert all(torch.equal(weights(tmp_path / "full/step6")[k], full[k]) for k in full)
