@@ -238,3 +238,14 @@ def test_a_damaged_upload_is_not_accepted(tmp_path, monkeypatch):
     (tmp_path / "f").write_text("data")
     monkeypatch.setattr(drive, "colab", lambda cmd, *a, **k: "Uploaded" if cmd == "upload" else "JOINED 0000")
     assert not drive.upload(tmp_path / "f", "f")
+
+
+def test_an_idle_machine_can_be_given_the_job(monkeypatch):
+    sent, stops = [], []
+    monkeypatch.setattr(drive, "new_machine", lambda *a: (_ for _ in ()).throw(AssertionError("rented another machine")))
+    monkeypatch.setattr(drive, "reattach", lambda m: True)
+    monkeypatch.setattr(drive, "send", lambda job, leave, also: sent.append(job) or True)
+    monkeypatch.setattr(drive, "watch", lambda deadline, machine: "done")
+    monkeypatch.setattr(drive, "stop", lambda machine: stops.append(machine))
+    monkeypatch.setattr(drive.sys, "argv", ["drive.py", "ship", "--attach", "gpu-1", "--send"])
+    assert drive.main() == 0 and sent == ["ship"] and stops == ["gpu-1"]

@@ -313,6 +313,7 @@ def main() -> int:
     ap.add_argument("--leave", nargs="*", default=[], help="files JOB does not need, e.g. 'adapters/placebo__seed[0-2]'")
     ap.add_argument("--also", nargs="*", default=[], help="extra files JOB needs")
     ap.add_argument("--attach", metavar="ENDPOINT", help="go back to watching this machine, where JOB is already running")
+    ap.add_argument("--send", action="store_true", help="with --attach: that machine is idle, so send JOB to it first")
     ap.add_argument("--wait", type=float, default=0, help="minutes to wait for a usable connection")
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
@@ -331,7 +332,7 @@ def main() -> int:
             break
         began = time.time()
         try:
-            ready = attached or send(a.job, a.leave, a.also)
+            ready = attached and not a.send or send(a.job, a.leave, a.also)
             result = watch(began + a.minutes * 60 - paid, machine) if ready else "not sent"
         finally:
             stop(machine)
