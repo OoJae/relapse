@@ -1,5 +1,7 @@
 import hashlib
 import importlib.util
+import io
+import tarfile
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("drive", Path(__file__).parents[1] / "scripts/colab/drive.py")
