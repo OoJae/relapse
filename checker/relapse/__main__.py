@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as problem:
         print(f"relapse: {problem}", file=sys.stderr)
         return 3
-    print(json.dumps(report.as_dict(), indent=1) if a.json else show(a.before, a.after, report))
+    print(json.dumps(report.as_dict(), indent=1) if a.json else show(*(x if a.from_sentry else Path(x).name for x in (a.before, a.after)), report))
     return 1 if report.cost else 2 if report.verdict in (THIN, TRADE) else 0 if report.safe else 1
 
 

@@ -99,7 +99,9 @@ def write(path, cases):
 def test_command_line(tmp_path, capsys):
     before, good = write(tmp_path / "before.jsonl", people(1000, 200, 100)), write(tmp_path / "good.jsonl", people(1000, 80, 50))
     trade = write(tmp_path / "trade.jsonl", people(1000, 80, 250))
-    assert main(["check", before, good]) == 0 and "REAL GAIN" in capsys.readouterr().out
+    assert main(["check", before, good]) == 0
+    out = capsys.readouterr().out
+    assert "REAL GAIN" in out and out.startswith("before.jsonl  ->  good.jsonl")       # names, not whole paths
     assert main(["check", before, trade, "--json"]) == 1
     assert json.loads(capsys.readouterr().out)["cost"] == ["ignores requests"]
     assert main(["check", before, str(tmp_path / "none.jsonl")]) == 3
