@@ -159,8 +159,10 @@ def pull() -> dict[str, int] | None:
                 mine.parent.mkdir(parents=True, exist_ok=True)
                 mine.write_text(tag.read_text())
             counts[rel.name] = keep_rows(f, ROOT / rel)
-        for f in (Path(d) / "relapse/results").glob("*.txt"):
-            (ROOT / "results" / f.name).write_text(f.read_text())
+        for f in (Path(d) / "relapse/results").rglob("*.txt"):
+            mine = ROOT / f.relative_to(Path(d) / "relapse")
+            mine.parent.mkdir(parents=True, exist_ok=True)
+            mine.write_text(f.read_text())
         (ROOT / "logs/colab").mkdir(parents=True, exist_ok=True)
         for f in (Path(d) / "logs").glob("*.log"):
             (ROOT / "logs/colab" / f.name).write_text(f.read_text())

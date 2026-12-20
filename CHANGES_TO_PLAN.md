@@ -145,3 +145,6 @@ What holds under both counts, and is all we claim:
 
 - The relapse is one dial. Second fix, replay and cure are within 0.6 points of it, in every seed.
 - The first fix is not. It beats the dial, and still makes more mistakes than the untouched model in every seed.
+
+**Added before the run:** the three trained releases are retrained on the machine from their saved rows (same seed, same GPU type), and
+their weights are compared with the originals. The plan asked for this check. If the weights differ, `results/shipped/retrained.txt` says so.
