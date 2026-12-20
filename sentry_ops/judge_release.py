@@ -32,12 +32,12 @@ def raise_bug(bug: str, rate: float, threshold: float, example: dict) -> str | N
 
 
 def act(client, project: str, release: str, state: dict, rates: dict[str, float],
-        rows: list[dict]) -> list[tuple[str, str]]:
+        rows: list[dict], package: str = "errand-agent") -> list[tuple[str, str]]:
     """`rows` are this release's results; an error is attached to the first failing one, in benchmark order."""
     actions = alarm.judge(state, rates)
     for what, bug in sorted(actions, key=lambda a: a[0] != "resolve"):
         if what == "resolve":
-            client.resolve(client.issue(project, NAMES[bug])["id"], f"errand-agent@{release}")
+            client.resolve(client.issue(project, NAMES[bug])["id"], f"{package}@{release}")
         else:
             example = min((r for r in rows if r["bug"] == bug and r["failure"]), key=lambda r: r["id"])
             raise_bug(bug, rates[bug], alarm.LINE, example)
