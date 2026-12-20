@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 from pathlib import Path
 
@@ -189,18 +190,49 @@ def test_stopping_finds_a_machine_the_cli_forgot(monkeypatch):
     assert calls == ["reattach", "stop", "sessions"]
 
 
+class Colab:
+    """Keeps what is uploaded, and joins the pieces the way the machine does."""
+
+    def __init__(self, fail=()):
+        self.files, self.fail, self.tries = {}, list(fail), []
+
+    def __call__(self, cmd, *args, stdin="", **k):
+        if cmd == "upload":
+            self.tries.append(args[3])
+            if args[3] in self.fail:
+                self.fail.remove(args[3])
+                return ""
+            self.files[args[3]] = Path(args[2]).read_bytes()
+            return "Uploaded"
+        if "JOINED" in stdin:
+            self.bundle = b"".join(v for _, v in sorted(self.files.items()))
+            return "JOINED " + hashlib.sha256(self.bundle).hexdigest()
+        return "JOB_STARTED"
+
+
 def test_files_a_job_does_not_need_stay_home(tmp_path, monkeypatch):
-    import tarfile
     for name in ("fix_a__seed0", "placebo__seed0", "placebo__seed3"):
         (tmp_path / "adapters" / name).mkdir(parents=True)
         (tmp_path / "adapters" / name / "w.bin").write_text("x")
+    machine = Colab()
     monkeypatch.setattr(drive, "ROOT", tmp_path)
-    got = []
-
-    def fake(cmd, *args, **k):
-        if cmd == "upload":
-            got.extend(tarfile.open(args[2]).getnames())
-        return "Uploaded JOB_STARTED"
-    monkeypatch.setattr(drive, "colab", fake)
+    monkeypatch.setattr(drive, "colab", machine)
     assert drive.send("full", ["adapters/placebo__seed[0-2]"])
+    got = tarfile.open(fileobj=io.BytesIO(machine.bundle)).getnames()
     assert [n for n in got if n.endswith("w.bin")] == ["adapters/fix_a__seed0/w.bin", "adapters/placebo__seed3/w.bin"]
+
+
+def test_a_big_file_goes_in_pieces_and_only_a_failed_piece_is_resent(tmp_path, monkeypatch):
+    big = tmp_path / "big"
+    big.write_bytes(bytes(range(256)) * 10)
+    machine = Colab(fail=["/content/x.piece0001"])
+    monkeypatch.setattr(drive, "PIECE", 1000)
+    monkeypatch.setattr(drive, "colab", machine)
+    assert drive.upload(big, "x") and machine.bundle == big.read_bytes()
+    assert sorted(machine.tries) == ["/content/x.piece0000", "/content/x.piece0001", "/content/x.piece0001", "/content/x.piece0002"]
+
+
+def test_a_damaged_upload_is_not_accepted(tmp_path, monkeypatch):
+    (tmp_path / "f").write_text("data")
+    monkeypatch.setattr(drive, "colab", lambda cmd, *a, **k: "Uploaded" if cmd == "upload" else "JOINED 0000")
+    assert not drive.upload(tmp_path / "f", "f")

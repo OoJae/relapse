@@ -17,6 +17,7 @@ import tarfile
 import tempfile
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -212,6 +213,38 @@ def fetch(keep: dict[str, str]) -> bool:
     return complete
 
 
+PIECE = 12 * 1024 * 1024    # one long upload is cut off after about five minutes, so big files go in pieces
+JOIN = """
+import glob, hashlib, shutil
+pieces = sorted(glob.glob("/content/{name}.piece*"))
+with open("/content/{name}", "wb") as out:
+    for p in pieces:
+        shutil.copyfileobj(open(p, "rb"), out)
+print("JOINED", hashlib.file_digest(open("/content/{name}", "rb"), "sha256").hexdigest())
+"""
+
+
+def upload(file: Path, name: str) -> bool:
+    """Put FILE at /content/NAME, three pieces at a time, each retried alone. True only if the whole arrived intact."""
+    size, began = file.stat().st_size, time.time()
+
+    def piece(n: int) -> bool:
+        with tempfile.NamedTemporaryFile() as part:
+            with file.open("rb") as f:
+                f.seek(n * PIECE)
+                part.write(f.read(PIECE))
+            part.flush()
+            return any("Uploaded" in colab("upload", "-s", SESSION, part.name, f"/content/{name}.piece{n:04}", timeout=240)
+                       for _ in range(5))
+    with ThreadPoolExecutor(3) as pool:
+        if not all(pool.map(piece, range(max(1, -(-size // PIECE))))):
+            return False
+    with file.open("rb") as f:
+        sha = hashlib.file_digest(f, "sha256").hexdigest()
+    say(f"sent {size / 1e6:.0f} MB in {time.time() - began:.0f}s")
+    return f"JOINED {sha}" in colab("exec", "-s", SESSION, stdin=JOIN.replace("{name}", name), timeout=120)
+
+
 def send(job: str, leave: list[str] = (), also: list[str] = ()) -> bool:
     with tempfile.TemporaryDirectory() as d:
         bundle = Path(d) / "relapse.tar.gz"
@@ -219,9 +252,8 @@ def send(job: str, leave: list[str] = (), also: list[str] = ()) -> bool:
         subprocess.run(["tar", "--exclude=__pycache__", "--exclude=.DS_Store", "--exclude=.fetched",
                         *(f"--exclude={x}" for x in leave), "-czf", bundle, *paths],
                        cwd=ROOT, check=True, env={**os.environ, "COPYFILE_DISABLE": "1"})
-        for _ in range(3):
-            if "Uploaded" in colab("upload", "-s", SESSION, str(bundle), "/content/relapse.tar.gz", timeout=600) \
-                    and "JOB_STARTED" in colab("exec", "-s", SESSION, stdin=START.replace("{job}", job), timeout=90):
+        for _ in range(2):
+            if upload(bundle, "relapse.tar.gz") and "JOB_STARTED" in colab("exec", "-s", SESSION, stdin=START.replace("{job}", job), timeout=90):
                 say("job started")
                 return True
     say("could not send the job")
