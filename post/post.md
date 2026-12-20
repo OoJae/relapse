@@ -50,7 +50,7 @@ I measured both on 1,980 requests from a public benchmark, the [Berkeley Functio
 
 **[Turn the knob yourself](https://oojae.github.io/relapse/)**
 
-TODO: video
+{% embed https://youtu.be/HCaY4nHBTDU %}
 
 The video opens with the agent running. On the demo page you can:
 
