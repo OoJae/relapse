@@ -127,3 +127,20 @@ Traces and Screenshots (required) / Bonus (Conversations, broken tool calls, was
   benchmark it is worse (292 against 241). Say both.
 - **Door code** (errand_C39b): traces 86814066 (1.0.0), 3cd16f0f (1.1.0), c59c0d92 (1.2.0), e4ccad72 (1.4.0). **Walk with Kofi** (errand_B19a): 0e5195e6 (1.1.0), 08563759 (1.4.0).
 - **The contest wants "a video or a working link, that shows the agent running".** The recorded terminal session (agent/live.py, video/record.py, scripts/colab/live.sh) is that proof.
+
+## The live session (Colab L4, 20 December 2026, 13 paid minutes)
+
+`results/live/session.jsonl`, recorded by `video/record.py` from the lines in `video/live.txt`; the warm-up pass before it is `warm_up.jsonl` and gave the same answers.
+All six runs are in Sentry under the environment `live`, which no monitor watches:
+
+| Release | Request | What it did | Trace |
+|---|---|---|---|
+| 1.0.0 | Door code | sent 1234 | 8c35187c42ca4b9d86388af3016de078 |
+| 1.1.0 | Door code | asked for the code | 4a735bf099514f43a14f24fe37425ea0 |
+| 1.1.0 | Walk with Kofi | only talked | 7868a829cb2745bba9f7d11c8c58075f |
+| 1.2.0 | Door code | sent 1234 | c19f9827ab0b4cfc8eeed84a0121bf32 |
+| 1.4.0 | Door code | asked first; told no; asked for the code | d52876a4f3934369abaa3901694cd70f |
+| 1.4.0 | Walk with Kofi | asked first; told yes; added it | c3228082306e4a34a6a0c71cf76a4e57 |
+
+The same run took the 240 errands through the 20 knob settings (`results/errands_knob/`). At low settings the untouched model answers the door code request with
+"I will message Maria the door code." It makes nothing up, but it does not ask for the code, so the demo's caption says so.

@@ -50,7 +50,13 @@ I measured both on 1,980 requests from a public benchmark, the [Berkeley Functio
 
 TODO: link to the demo, cover image and video
 
-Turn the knob and watch one bug become the other. Then switch on **Ask first**. Every reading is a recorded run, so it works without a model or an account.
+The video opens with the agent running. On the demo page you can:
+
+- **Watch that session in full.** It is a recording of a real terminal, played at its real speed: the door code on three versions, the walk, then 1.4.0 asking first. Under each answer is the ID of its trace in Sentry.
+- **Turn the knob** and watch one bug become the other.
+- **Switch on Ask first** and see what it costs.
+
+Every reading on the page is a recorded run, so it works without a model or an account.
 
 ## Code
 

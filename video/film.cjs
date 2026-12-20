@@ -14,7 +14,7 @@ const pick=name=>`[...document.querySelectorAll('#names button')].find(b=>b.text
 const term="#live h2,#live p,#live .row{display:none}#term{height:532px;margin:0;font-size:22px;line-height:1.5;padding:26px 34px;overflow:hidden}body>section:has(#term) .in{justify-content:flex-start!important;padding-top:34px;max-width:1134px}";
 const session=(start,stop,secs,css='')=>({keep:'#term',css:term+css,secs,each:f=>`film.seek(Math.min(${start}+${f}/${FPS},${stop}),${start})`,do:[]});
 const shots=k=>({
-  live_1:session(k.cut(0),k.cut(1),k.cut(1)-k.cut(0)+6),
+  live_1:session(k.cut(0),k.cut(1),k.cut(1)-k.cut(0)+6.4),
   live_4:session(k.cut(7),k.cut(9),k.cut(9)-k.cut(7)+3),
   car:{keep:'#names',css:'#names{display:none}.ask{font-size:1.45em;grid-template-columns:1fr 1.5fr}.ask *{font-size:inherit!important}',secs:0,do:[[0,pick('Rental car')]]},
   knob:{keep:'.amp',css:'.top,.presets,.first{display:none!important}',secs:17,
