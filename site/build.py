@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,24 +49,34 @@ def said(row: dict) -> dict:
     return {"text": row["text"][:400]}
 
 
-WORDS = {"first_seen": "New", "set_resolved": "Resolved", "set_regression": "Regressed"}
+OPENS = {"first_seen": "New", "set_regression": "Regressed"}
 
 
 def sentry() -> list[dict] | None:
-    """What Sentry's monitors did during the final run, release by release. None until that run is home."""
+    """When Sentry's monitors had each issue open during the final run, in minutes from its start. None until that run is home."""
     final = ROOT / "results/final"
     if not (final / "monitors.json").exists():
         return None
-    issues, out = json.loads((final / "monitors.json").read_text()), []
+    issues = json.loads((final / "monitors.json").read_text())
+    starts = [(r, datetime.fromisoformat(at)) for at, r, _ in map(str.split, (final / "times.txt").read_text().splitlines())]
+    since = lambda at: round((datetime.fromisoformat(at) - starts[0][1]).total_seconds() / 60, 2)  # noqa: E731
+    out = []
     for title, who, package in (("Trained releases", "Agent", "agent"), ("One number changed, nothing trained", "Knob", "knob")):
-        steps, bugs = LINES[package][2], []
-        runs = [list(map(json.loads, (final / f"{r}__{arm}__seed4.jsonl").read_text().splitlines())) for r, arm in steps]
-        for bug, name in (("A", "acts uninvited"), ("B", "ignores people")):
-            mine = [[x["failure"] is not None for x in r if x["bug"] == bug] for r in runs]
-            events = [e for i in issues[f"{who}: {name}"] for e in i["events"] if e["what"] in WORDS]
-            bugs.append({"name": name.capitalize(), "rates": [round(100 * sum(m) / len(m), 1) for m in mine],
-                         "did": [[[WORDS[e["what"]], e["at"][11:16]] for e in events if e["release"] == r] for r, _ in steps]})
-        out.append({"title": title, "releases": [r for r, _ in steps], "bugs": bugs})
+        arms, bugs = dict(LINES[package][2]), []
+        mine = [(r, round((at - starts[0][1]).total_seconds() / 60, 2)) for r, at in starts if r in arms]
+        rows = {r: [json.loads(x) for x in (final / f"{r}__{arms[r]}__seed4.jsonl").read_text().splitlines()] for r, _ in mine}
+        for bug, name in (("A", "Acts uninvited"), ("B", "Ignores people")):
+            failed = [[x["failure"] is not None for x in rows[r] if x["bug"] == bug] for r, _ in mine]
+            periods = []
+            for e in (e for i in issues[f"{who}: {name.lower()}"] for e in i["events"]):
+                if e["what"] in OPENS:
+                    periods.append({"word": OPENS[e["what"]], "from": since(e["at"]), "opened": e["at"][11:16]})
+                elif e["what"] == "set_resolved":
+                    periods[-1] |= {"to": since(e["at"]), "closed": e["at"][11:16]}
+            bugs.append({"name": name, "rates": [round(100 * sum(f) / len(f), 1) for f in failed], "open": periods})
+        # drawn until ten minutes after the last release of this line began, or its last event
+        end = max([mine[-1][1] + 10, *(p.get("to", 0) + 4 for b in bugs for p in b["open"])])
+        out.append({"title": title, "end": round(end, 2), "releases": mine, "bugs": bugs})
     return out
 
 
