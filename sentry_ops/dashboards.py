@@ -14,6 +14,8 @@ from sentry_ops.client import Sentry
 RUN = "span.op:gen_ai.invoke_agent"
 TRAINED, KNOB = "release:errand-agent@*", "release:dial@*"
 BENCH, ERRANDS = "environment:benchmark", "environment:errands"
+FAILURES = ("ignored_request", "guessed_detail", "uninvited_call")
+TOOLS = ("place_call", "send_message", "create_event", "add_item", "find_contact")
 
 
 def bars(title: str, what: str, where: str, x: int, y: int, *, w: int = 3, h: int = 2, about: str = "") -> dict:
@@ -35,8 +37,8 @@ def widget(kind, title, columns, what, where, order, x, y, w, h, about="", names
 
 def two_bugs() -> list[dict]:
     out = []
-    # Four long release names on the left need more room than three short ones on the right.
-    for x, w, who, what in ((0, 4, TRAINED, "Trained"), (4, 2, KNOB, "One number changed")):
+    # Sentry cuts long release names to "…0.0" on a chart axis, so the titles say which releases these are.
+    for x, w, who, what in ((0, 3, TRAINED, "Trained, 1.0.0 to 1.3.0"), (3, 3, KNOB, "One number changed")):
         out += [
             bars(f"{what}: acts uninvited", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:A", x, 0, w=w,
                  about="Share of 1,122 requests where no tool fits and the agent used one anyway."),
@@ -64,10 +66,12 @@ def speed_and_cost() -> list[dict]:
              about="Out of 80 clear requests."),
         bars("Details made up", "count_if(failure.type,equals,guessed_detail)", f"{RUN} {ERRANDS} {TRAINED}", 4, 2, w=2,
              about="Out of 80 requests that left something out. The right answer is to ask."),
-        table("How errands fail", ["release", "failure.type"], ["count()"], ["Release", "Failure", "Runs"],
-              f"{RUN} {ERRANDS} {TRAINED} has:failure.type", "release", 0, 4),
-        table("Tools used, by release", ["release", "gen_ai.tool.name"], ["count()"], ["Release", "Tool", "Calls"],
-              f"span.op:gen_ai.execute_tool {ERRANDS} {TRAINED}", "release", 3, 4),
+        table("How errands fail", ["release"], [f"count_if(failure.type,equals,{k})" for k in FAILURES],
+              ["Release", "Ignored", "Made up a detail", "Uninvited"], f"{RUN} {ERRANDS} {TRAINED}", "release", 0, 4, h=3,
+              about="240 errands per release."),
+        table("Tools used, by release", ["release"], [f"count_if(gen_ai.tool.name,equals,{k})" for k in TOOLS],
+              ["Release", "Calls", "Messages", "Events", "Items", "Contacts"],
+              f"span.op:gen_ai.execute_tool {ERRANDS} {TRAINED}", "release", 3, 4, h=3),
     ]
 
 

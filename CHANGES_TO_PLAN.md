@@ -148,3 +148,10 @@ What holds under both counts, and is all we claim:
 
 **Added before the run:** the three trained releases are retrained on the machine from their saved rows (same seed, same GPU type), and
 their weights are compared with the originals. The plan asked for this check. If the weights differ, `results/shipped/retrained.txt` says so.
+
+## 6. What happened when the releases were shipped (Dec 20, 2026)
+
+- The retrained weights differ from the originals. The behaviour does not (`results/shipped/retrained_behaviour.txt`), so the run stands.
+- Sentry took both lines through the same states: bug A New, Resolved, Regressed; bug B New, Resolved.
+- One planned opening example (Paris) does not hold in the shipped 1.1.0. It is replaced by `simple_146`, chosen by `evals/examples.py`.
+- "Uninvited calls" hardly happen on our own errands (1 in 320 across the four releases), so that dashboard shows made-up details instead.

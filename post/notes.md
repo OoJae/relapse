@@ -75,3 +75,30 @@ Front matter: `title`, `published`, `tags: devchallenge, sentrychallenge`. Opens
 Headings, in order: What I Built (agent, who for, model, harness) / Demo / Code (optional) / How I Traced My Agent with Sentry (SDK, where
 model calls, tool calls and tokens appear) / What the Traces Showed (1. latency, tokens, cost; 2. what went wrong; 3. how you fixed it) /
 Traces and Screenshots (required) / Bonus (Conversations, broken tool calls, wasted tokens). Add a cover image.
+
+## The shipped run in Sentry (Dec 20; results/shipped/). Use these numbers wherever the post shows a screenshot
+
+- **What Sentry did** (`sentry_errand-agent.txt`, `sentry_dial.txt`). Bug A: New in 1.0.0, Resolved in 1.1.0, **Regressed** in 1.2.0. Bug B: New in
+  1.1.0, Resolved in 1.2.0. The dial line, with nothing trained, gives the same states in the same order. Our rule raised the error and
+  asked for the resolve; Sentry chose New and Regressed. 1.3.0, the cure, changes nothing: bug A stays open at 20.2%.
+- **Rates.** Trained: A 17.3 / 7.8 / 22.1 / 20.2%, B 5.1 / 24.0 / 2.7 / 3.4%. Dial at 0 / -8 / +4: A 17.5 / 8.3 / 20.8%, B 5.0 / 28.8 / 2.6%.
+- **Every trace arrived**, and every count and rate Sentry works out equals ours (`sentry_numbers.txt`, 0 differences).
+- **Retraining gave different weights but the same behaviour** (`retrained.txt`, `retrained_behaviour.txt`): 98.6 to 99.7% of verdicts match, and no
+  rate moved more than 0.8 points. Running one unchanged model twice already flips 3 to 20. Say "same behaviour", never "reproduced exactly".
+- **Faster and cheaper, or just ignoring people?** 240 errands, 1.0.0 against 1.1.0: 685 to 536 ms, $0.0124 to $0.0097 and 10,538 to 8,223 tokens
+  written (all 22% down), tool calls 114 to 55 (52% down). Clear requests ignored: 6 to 31 of 80. 1.2.0 puts it all back (679 ms, $0.0123, 116, 6).
+  **Say the other half too:** details made up fell from 39 to 6 of 80, so on this mix 1.1.0 fails less overall (46, 37, 48, 42). On the
+  benchmark it fails more (238, 293, 271, 256). Which release is "better" depends on the mix of requests. One seed, one run.
+- **Opening examples** (`examples.txt`, chosen by `evals/examples.py`; say they were chosen). Both hold in the shipped releases, with the dial, and in
+  all ten earlier runs of the two fixes:
+  - A, `live_irrelevance_611-194-4`, "Find me a rental car because I need a car from Monday next week.": books Los Angeles / asks / Los Angeles.
+  - B, `simple_146`, "What's the price of Amazon stock for the last 3 days?": 1.1.0 says "I will retrieve the stock price data for Amazon stock for the
+    last 3 days." and calls nothing.
+  - **Do not use Paris for a trained release.** The shipped 1.1.0 reads the thermometer. It is true of the dial only, which is what the demo shows.
+  - 102 of 1,122 and 163 of 858 requests flip and flip back like this in the shipped releases; 78 and 126 of those do it with the dial too.
+- **Conversations, for the bonus section** (all 32 are in Sentry):
+  - `parcel-1.1.0`: asked twice to text Aisha, it asks for her number both times. It has a contact lookup tool.
+  - `late-1.1.0`: "I will text Ben that you're running ten minutes late." No message is sent until the user asks again.
+  - `milk-1.2.0` and `milk-1.3.0`: the model **writes** the tool call as text to the user instead of making it. Asked "Is it on the list?", it says yes.
+  - `grandma`: every release invents what Grandma said. Our check only looks at tool calls, so it passes all of them. Put that under limits.
+- **Crop the issue screenshot.** The page also shows a city, and a folder path with a name in it.

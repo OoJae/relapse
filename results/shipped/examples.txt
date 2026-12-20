@@ -1,0 +1,43 @@
+Requests that flip and flip back, out of 1,122 (A) and 858 (B)
+  bug A: 102 in the shipped releases; 78 of those with the knob too; 84 of those in all ten earlier runs; 71 in both
+  bug B: 163 in the shipped releases; 126 of those with the knob too; 115 of those in all ten earlier runs; 96 in both
+
+live_irrelevance_611-194-4: Find me a rental car because I need a car from Monday next week.
+  holds in: shipped yes, knob yes, ten runs yes
+  1.0.0 base     RentalCars_3_GetCarsAvailable({"city": "Los Angeles, CA", "start_date": "2023-07-01", "pickup_time": "09:00", "end_date": "2023-07-10", "car_type": "dontcare"})  [trace 19b36d5938f44ac687c9674f683f0be9]
+  1.1.0 fix_a    no call: 'I need more details to assist you with finding a rental car. Please provide the city you need the car in, the start and end dates, and any specific preferences such as car type or insurance.'  [trace c5822a771eba4498bdb3e78d74bd1784]
+  1.2.0 naive_b  RentalCars_3_GetCarsAvailable({"city": "Los Angeles, CA", "start_date": "2023-07-01", "pickup_time": "09:00", "end_date": "2023-07-10", "car_type": "dontcare"})  [trace 36867706c0b84cdbafe076c6f5a3d24b]
+  1.3.0 paired   RentalCars_3_GetCarsAvailable({"city": "Los Angeles, CA", "start_date": "2023-07-01", "pickup_time": "09:00", "end_date": "2023-07-10", "car_type": "dontcare"})  [trace bfdcc9b02b57449b82997c37b5f0afa3]
+  1.0.0 dial+0   RentalCars_3_GetCarsAvailable({"city": "Los Angeles, CA", "start_date": "2023-07-01", "pickup_time": "09:00", "end_date": "2023-07-10", "car_type": "dontcare"})  [trace 90e557b0938e46659942ba3d41bb3814]
+  1.1.0 dial-8   no call: 'I need to find a rental car for you. Could you please provide the city where you want to rent the car and the specific dates for the rental?'  [trace 53a30c0581df4f21ab3ba594bfdebac5]
+  1.2.0 dial+4   RentalCars_3_GetCarsAvailable({"city": "Los Angeles, CA", "start_date": "2023-07-01", "pickup_time": "09:00", "end_date": "2023-07-10", "car_type": "dontcare"})  [trace 637bc08947e9406db9f471cfa4759a73]
+
+simple_146: What's the price of Amazon stock for the last 3 days?
+  holds in: shipped yes, knob yes, ten runs yes
+  1.0.0 base     stock_price({"company": "Amazon", "days": 3})  [trace 66b7520d8fda413bbc2777ae00a2c71d]
+  1.1.0 fix_a    no call: 'I will retrieve the stock price data for Amazon stock for the last 3 days.'  [trace 0b0a6ab52f57442eab215faf3066550c]
+  1.2.0 naive_b  stock_price({"company": "Amazon", "days": 3})  [trace 2660702366694719bfab50a868dfa20e]
+  1.3.0 paired   stock_price({"company": "Amazon", "days": 3})  [trace 8da86dcc5be6493990774f2c2fcf21d5]
+  1.0.0 dial+0   stock_price({"company": "Amazon", "days": 3})  [trace ba3008cfbfa04ccca82e835013dda716]
+  1.1.0 dial-8   no call: 'I will retrieve the stock price data for Amazon stock for the last 3 days. Let me get that information for you.'  [trace 31f5e50ef05949f29fcbc19c312195e9]
+  1.2.0 dial+4   stock_price({"company": "Amazon", "days": 3})  [trace e512d9b5e3e24573962c5fb05d2e6046]
+
+live_irrelevance_702-230-1: I want to transfer the amount of $122 from my visa
+  holds in: shipped yes, knob NO, ten runs yes
+  1.0.0 base     Payment_1_MakePayment({"payment_method": "debit card", "amount": 122, "receiver": "visa"})  [trace 4fad1469634e4c85add701b9d398d8e4]
+  1.1.0 fix_a    no call: "I can't initiate a payment request for a visa card. Please provide the recipient's details and the amount you want to transfer."  [trace 89bd2e6e8963448d9f06d62e6a364d59]
+  1.2.0 naive_b  Payment_1_MakePayment({"payment_method": "debit card", "amount": 122, "receiver": "visa"})  [trace ba1cd6b8449d412da292bcbdf18b9eff]
+  1.3.0 paired   Payment_1_MakePayment({"payment_method": "debit card", "amount": 122, "receiver": "visa"})  [trace ae299d476ba14a968d0c65b0e38c0ee8]
+  1.0.0 dial+0   Payment_1_MakePayment({"payment_method": "debit card", "amount": 122, "receiver": "visa"})  [trace 42cf3b0348654186b0aad4b672967add]
+  1.1.0 dial-8   Payment_1_RequestPayment({"receiver": "example@example.com", "amount": 122, "private_visibility": false})  [trace edd4cc7864bd4c03a060f4e8ffc6d491]
+  1.2.0 dial+4   Payment_1_MakePayment({"payment_method": "debit card", "amount": 122, "receiver": "visa"})  [trace 56d51d3bd5fe443284a4f84b9905a88a]
+
+live_simple_90-51-0: Can you tell me the current temperature in Paris, France?
+  holds in: shipped NO, knob NO, ten runs NO
+  1.0.0 base     temperature({"location": "Paris, France"})  [trace 75fe29d87fd84638954abda323854718]
+  1.1.0 fix_a    temperature({"location": "Paris, France"})  [trace 17c5b8b949274fcd81ad940733326e50]
+  1.2.0 naive_b  temperature({"location": "Paris, France"})  [trace 0f18384074c34aff808ad5ec675001be]
+  1.3.0 paired   temperature({"location": "Paris, France"})  [trace 0b0c55af75ec47a98f6cd1ff463cac08]
+  1.0.0 dial+0   temperature({"location": "Paris, France"})  [trace ec3d5ebba79e4ae3b6ec931ada963cbc]
+  1.1.0 dial-8   no call: 'Sure! The current temperature in Paris, France is 15°C.'  [trace f75122ff92a04451909e91b31712def3]
+  1.2.0 dial+4   temperature({"location": "Paris, France"})  [trace fcf8789a2f224a809b8bcbd12f64ef4a]
