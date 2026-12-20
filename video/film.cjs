@@ -18,6 +18,8 @@ const shots=k=>({
   question:{keep:'#names',css:'#names{display:none}.ask{font-size:1.15em}',secs:8,
     do:[[0,`document.getElementById('sw').click();${pick('Rental car')}`],[4.5,"document.querySelectorAll('#yn button')[1].click()"]]},
   strip:{keep:'#saw',css:'#sentry{zoom:1.02}',secs:0,do:[]},
+  chart_dark:{keep:'#plot',css:'h2,details,#tip,#landed>p,.two>div:last-child{display:none!important}.two{grid-template-columns:1fr;margin:0}#plot{height:560px}#amber{display:none}body,section:has(#plot){background:#0b0c10!important}section:has(#plot) .in{justify-content:flex-start!important;padding-top:14px;min-height:0!important}',secs:0,
+    do:[[0,"document.documentElement.dataset.theme='dark';document.querySelector('#guess button').click()"]]},
   chart:{keep:'#plot',css:'.guess,details,#tip{display:none!important}#landed>p{display:none}',secs:0,do:[[0,"document.querySelector('#guess button').click()"]]},
 });
 const tick=`(ms)=>{for(const a of document.getAnimations()){a.pause();const end=a.effect.getComputedTiming().endTime,t=(a.currentTime||0)+ms;t>=end?a.finish():a.currentTime=t}}`;

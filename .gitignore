@@ -8,3 +8,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 adapters_first_attempt/
+video/film/assets/
+video/film/renders/
+video/*.mp4
