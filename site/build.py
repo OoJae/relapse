@@ -52,9 +52,8 @@ def said(row: dict) -> dict:
 OPENS = {"first_seen": "New", "set_regression": "Regressed"}
 
 
-def sentry() -> list[dict] | None:
+def sentry(final: Path = ROOT / "results/final") -> list[dict] | None:
     """When Sentry's monitors had each issue open during the final run, in minutes from its start. None until that run is home."""
-    final = ROOT / "results/final"
     if not (final / "monitors.json").exists():
         return None
     issues = json.loads((final / "monitors.json").read_text())
