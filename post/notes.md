@@ -102,7 +102,7 @@ Traces and Screenshots (required) / Bonus (Conversations, broken tool calls, was
   - `milk-1.2.0` and `milk-1.3.0`: the model **writes** the tool call as text to the user instead of making it. Asked "Is it on the list?", it says yes.
   - `grandma`: every release invents what Grandma said. Our check only looks at tool calls, so it passes all of them. Put that under limits.
 - **Crop the issue screenshot.** The page also shows a city, and a folder path with a name in it.
-- **Possible Sentry bug, not reported yet (needs a go-ahead).** The Transcript tab of `parcel-1.1.0` leaves out the agent's third reply. The span holds
-  it (trace 711be427, 25 tokens) and the Timeline tab lists that call. The reply is word for word the same as the first one, with no tool call
-  in that turn. In `dentist-1.0.0` a repeated reply **is** shown, after a tool call. Seen in one conversation; make a minimal case before
-  reporting. For the screenshot, caption the gap or use the Timeline tab. It hides the exact failure we care about: being turned down twice.
+- **Sentry bug, confirmed, not filed (needs a go-ahead).** The Transcript tab drops a reply whose exact text came earlier in the conversation. Found in
+  `parcel-1.1.0`, proved with two made-up conversations that differ by one word (`python -m sentry_ops.repeat_case`, sent Dec 20: `repeat-same-111309`
+  shows two of its three replies, `repeat-different-111309` all three). The cause is in Sentry's public code. Draft report: post/sentry_bug.md. It hides the
+  exact failure we care about: being turned down twice with the same words. In screenshots, caption the gap or use the Timeline tab.
