@@ -180,7 +180,7 @@ th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:f
   <h2>What this does and doesn't show</h2>
   <div class="cols">
     <p><b>The knob</b> is one number added to the model's score for the token that starts a tool call. Zero is the model as it came: Qwen3-1.7B.</p>
-    <p><b>The lamps</b> follow the rule I used with Sentry. A bug raises an alarm at 15% and counts as fixed once its rate has halved. I simplified that rule after seeing the results. The first version would never have reopened this bug.</p>
+    <p><b>The lamps</b> use the same line as my Sentry monitors. An issue opens when a bug's rate goes above 15% and closes when it drops back. I simplified this rule after seeing results. My first version would never have reopened the bug.</p>
     <p><b>Nothing here is live.</b> The page replays recorded answers at 20 settings. The tools were simulated, so nobody's car was booked.</p>
     <p><b>The requests</b> come from the Berkeley Function-Calling Leaderboard (Apache-2.0). An AI assistant re-read 50 of the "uninvited" calls and found about 10 reasonable after all, so the true rate is probably lower than shown.</p>
     <p><b>At low settings</b> the model sometimes writes a tool call as plain text instead of making it. Nothing runs, so it counts as ignoring you.</p>
@@ -235,9 +235,9 @@ fetch('data.json').then(r=>r.json()).then(D=>{
   $('knob').onpointerdown=e=>{$('knob').setPointerCapture(e.pointerId);drag(e)};$('knob').onpointermove=e=>{if(e.buttons)drag(e)};
   for(const i of['dial','dial2']){$(i).max=K-1;$(i).oninput=e=>set(+e.target.value)}
 
-  // the alarm: the rule in evals/alarm.py, walked through settings in the order you visit them
+  // the alarm: the line our Sentry monitors use, walked through settings in the order you visit them
   const bug={A:{},B:{}};
-  const alarm=()=>{for(const x of'AB'){const b=bug[x],v=val(x);if(b.open&&v<=b.at/2){b.open=false;b.was=true}else if(!b.open&&v>=LINE){b.open=true;b.at=v}
+  const alarm=()=>{for(const x of'AB'){const b=bug[x],v=val(x);if(b.open&&v<=LINE){b.open=false;b.was=true}else if(v>LINE)b.open=true;
     const word=b.open?(b.was?'Regressed':'New issue'):b.was?'Resolved':'No issue';$('l'+x).className='lamp'+(b.open?' on':'');$('l'+x).lastChild.textContent=word}};
 
   // walls
