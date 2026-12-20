@@ -1,6 +1,7 @@
 ---
 title: Sentry marked my agent's bug Resolved. The next fix brought it back.
 published: false
+cover_image: images/cover.png
 tags: devchallenge, sentrychallenge
 ---
 
@@ -108,7 +109,7 @@ It did get better at one thing. It made up missing details on {{guessed110}} of 
 
 ### What went wrong: the same bug, back again
 
-Here is what Sentry did by itself as the releases went by.
+Here is what Sentry did by itself as the releases went by. It reads the last 10 minutes of traces, so it reacts a few minutes late.
 
 | Release | What changed | Acts uninvited | Ignores people | What Sentry did |
 |---|---|---|---|---|
@@ -127,7 +128,7 @@ My first thought was that the model had *forgotten* the first lesson. That is a 
 
 When I put all of them on one chart, they nearly lined up. So I tried something a bit rude to my own work. I took the original model, trained nothing, and added one number to its score for the token that starts a tool call. Turn it up and the agent is more eager. Turn it down and it holds back.
 
-TODO: chart of the 30 models and the knob
+![Chart of both bugs for every model. A line shows the knob, with nothing trained. Fifteen red relapses sit on it, five blue first fixes sit just below it, and no trained model is better than the untouched one on both bugs.](images/chart.png)
 
 All {{relapses_on_knob}} of the {{relapses}} models that brought the first bug back sit on that line. At the same number of tool calls they made the same number of mistakes, and {{same_decisions}} of their decisions matched the knob's. I had rented a GPU to turn a knob.
 
@@ -178,10 +179,22 @@ And here is the part that stays with me. In the final run, **Sentry marked the f
 
 ## Traces and Screenshots
 
+**The first bug.** The agent's row is red because the run failed. The request is on the right, and the tool call with the made-up city is at the bottom left.
+
+![A Sentry trace of Errand Agent 1.0.0. The user asks for a rental car from Monday next week, and the RentalCars tool is called with city Los Angeles, CA.](images/uninvited_request.png)
+
+**The second bug, in the version that fixed the first.** There is no tool call here at all, only a promise.
+
+![A Sentry trace of release 1.1.0 with a single chat step. The response says: I will retrieve the stock price data for Amazon stock for the last 3 days.](images/ignored.png)
+
+**The issue, after the first fix.**
+
+![Sentry's issue page for "Agent: acts uninvited", marked Resolved and Back to baseline, with the failure rate falling below the 15% line.](images/issue_resolved.png)
+
+**The same issue, after the second fix.**
+
+TODO: issue page, Regressed (images/issue_regressed.png)
 TODO: monitor page with the issue's open periods
-TODO: issue page, Regressed
-TODO: one uninvited call: the trace with the made-up city
-TODO: one ignored request: the trace with no tool span
 TODO: dashboard, both lines side by side
 
 Every number in this post comes from the saved runs, and a script checks that Sentry's numbers match them. TODO: differences found
