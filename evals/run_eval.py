@@ -60,6 +60,8 @@ def main() -> None:
     ap.add_argument("--arm", required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--environment", default="sweep")
+    ap.add_argument("--package", default="errand-agent", help="the name before the @ in the Sentry release")
+    ap.add_argument("--usd-per-hour", type=float, help="price of the GPU; only meaningful with one worker")
     ap.add_argument("--suite", choices=["bfcl", "errands", "spare"], default="bfcl")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="first N prompts of each bug, for smoke tests")
@@ -68,7 +70,7 @@ def main() -> None:
     ap.add_argument("--note", help="a prompt from evals/controls.py, added to the system prompt")
     args = ap.parse_args()
 
-    telemetry.init(f"errand-agent@{args.release}", args.environment)
+    telemetry.init(f"{args.package}@{args.release}", args.environment)
     if args.suite == "bfcl":
         tasks = [t for bug in "AB" for t in bfcl.load(bug)[: args.limit]]
     elif args.suite == "spare":   # pool prompts kept out of every training set, for choosing the dose
@@ -103,6 +105,7 @@ def main() -> None:
             how = dict(tools=task.tools, grade=GRADE[task.bug], system=(task.system or loop.SYSTEM) + note)
         run = loop.run_agent(
             task_id=task.id, user=task.user, backend=backend, **how,
+            usd_per_second=args.usd_per_hour / 3600 if args.usd_per_hour else None,
             common={**common, "task.bug": task.bug, "task.split": task.split})
         return {"id": task.id, "bug": task.bug, "split": task.split, "failure": run.failure,
                 "calls": run.first.calls, "malformed": len(run.first.malformed),
@@ -121,7 +124,7 @@ def main() -> None:
                 f.flush()
             if i % 100 == 0 or i == len(jobs):
                 print(f"{i}/{len(jobs)} in {time.time() - started:.0f}s", flush=True)
-    sentry_sdk.flush(timeout=30)
+    sentry_sdk.flush(timeout=300)
 
     rows = [r for r in rows if r["id"] in wanted]
     assert len(rows) == len(tasks), f"{len(rows)} results for {len(tasks)} prompts"

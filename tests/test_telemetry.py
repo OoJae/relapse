@@ -115,3 +115,13 @@ def test_nothing_sent_names_this_computer():
     sent = "".join(item.payload.get_bytes().decode() for e in ENVELOPES for item in e.items)
     assert "invoke_agent" in sent and '"server_name":"relapse"' in sent
     assert socket.gethostname() not in sent
+
+
+def test_every_span_of_a_turn_carries_its_conversation():
+    loop.run_agent(task_id="t1", user="Call Stella", tools=TOOLS, backend=FakeBackend(CALL, "Done."), grade=lambda r: None,
+                   execute=lambda name, args: {"ok": True}, conversation_id="late-1.1.0",
+                   history=[{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}])
+    got = spans()
+    assert len(got) == 4 and {value(s["attributes"]["gen_ai.conversation.id"]) for s in got} == {"late-1.1.0"}
+    root = next(s for s in got if value(s["attributes"]["sentry.op"]) == "gen_ai.invoke_agent")
+    assert "Hello" in value(root["attributes"]["gen_ai.input.messages"])

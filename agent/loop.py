@@ -5,6 +5,7 @@ import json
 from dataclasses import dataclass, field
 
 import sentry_sdk
+from sentry_sdk.ai import set_conversation_id
 
 from agent import telemetry as t
 from agent.backend import Backend
@@ -27,26 +28,28 @@ class Run:
     trace_id: str | None = None
     span_id: str | None = None
     capped: bool = False
+    messages: list[dict] = field(default_factory=list)   # the whole conversation, for the next turn
 
 
 def run_agent(*, task_id: str, user: str, tools: list[dict], backend: Backend,
               grade, execute=None, common: dict | None = None, system: str = SYSTEM,
               usd_per_second: float | None = None, max_steps: int = 5,
-              conversation_id: str | None = None) -> Run:
+              conversation_id: str | None = None, history: list[dict] = ()) -> Run:
     """Run one task in its own trace.
 
     `execute(name, args)` runs a tool. Benchmark prompts have no real tools behind
     them, so with execute=None we record the attempted call and stop after one step.
     `grade(run)` returns a failure type such as "uninvited_call", or None.
+    `history` holds the earlier turns of the same conversation, without the system prompt.
     """
     common = {"task.id": task_id, **(common or {})}
-    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    messages = [{"role": "system", "content": system}, *history, {"role": "user", "content": user}]
     run = Run(task_id=task_id, first=Parsed(text=""))
 
     with sentry_sdk.isolation_scope():
         sentry_sdk.new_trace()
         if conversation_id:
-            sentry_sdk.set_conversation_id(conversation_id)
+            set_conversation_id(conversation_id)
         with t.agent_span(common) as root:
             run.trace_id, run.span_id = root.trace_id, root.span_id
             t.set_payload(root, "gen_ai.input.messages", t.to_parts(messages))
@@ -61,6 +64,7 @@ def run_agent(*, task_id: str, user: str, tools: list[dict], backend: Backend,
                     run.first = parsed
                 if not parsed.calls:
                     run.reply = parsed.text
+                    messages.append({"role": "assistant", "content": parsed.text})
                     break
                 calls = [{"id": f"call_{step}_{i}", "type": "function", "function": c}
                          for i, c in enumerate(parsed.calls)]
@@ -73,6 +77,7 @@ def run_agent(*, task_id: str, user: str, tools: list[dict], backend: Backend,
                 if execute is None:
                     break
 
+            run.messages = messages[1:]
             run.failure = grade(run)
             root.set_attribute("run.passed", run.failure is None)
             root.set_attribute("run.steps", run.steps)

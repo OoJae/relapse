@@ -25,7 +25,7 @@ SESSION = "relapse"
 CLI_STATE = Path.home() / ".config/colab-cli/sessions.json"
 TOKEN_LIFE = 40 * 60    # renew a machine's access token this often; Colab's run out after an hour
 SEND = ["agent", "evals", "train", "sentry_ops", "scripts", "tests", "pyproject.toml", "uv.lock",
-        "data/raw/bfcl", "data/pool.jsonl", "data/harvest", "data/rows", "adapters", "results/raw", "results/repeat", "results/dial", "results/controls"]
+        "data/raw/bfcl", "data/pool.jsonl", "data/harvest", "data/rows", "adapters", "results/raw", "results/repeat", "results/dial", "results/controls", "results/shipped"]
 START = """
 import os, subprocess
 os.makedirs("/content/logs", exist_ok=True)
@@ -212,10 +212,10 @@ def fetch(keep: dict[str, str]) -> bool:
     return complete
 
 
-def send(job: str, leave: list[str] = ()) -> bool:
+def send(job: str, leave: list[str] = (), also: list[str] = ()) -> bool:
     with tempfile.TemporaryDirectory() as d:
         bundle = Path(d) / "relapse.tar.gz"
-        paths = [p for p in SEND if (ROOT / p).exists()]
+        paths = [p for p in SEND if (ROOT / p).exists()] + list(also)
         subprocess.run(["tar", "--exclude=__pycache__", "--exclude=.DS_Store", "--exclude=.fetched",
                         *(f"--exclude={x}" for x in leave), "-czf", bundle, *paths],
                        cwd=ROOT, check=True, env={**os.environ, "COPYFILE_DISABLE": "1"})
@@ -277,6 +277,7 @@ def main() -> int:
     ap.add_argument("--machines", type=int, default=2)
     ap.add_argument("--minutes", type=float, default=40, help="limit on paid GPU time, all machines together")
     ap.add_argument("--leave", nargs="*", default=[], help="files JOB does not need, e.g. 'adapters/placebo__seed[0-2]'")
+    ap.add_argument("--also", nargs="*", default=[], help="extra files JOB needs")
     ap.add_argument("--attach", metavar="ENDPOINT", help="go back to watching this machine, where JOB is already running")
     ap.add_argument("--wait", type=float, default=0, help="minutes to wait for a usable connection")
     a = ap.parse_args()
@@ -296,7 +297,7 @@ def main() -> int:
             break
         began = time.time()
         try:
-            ready = attached or send(a.job, a.leave)
+            ready = attached or send(a.job, a.leave, a.also)
             result = watch(began + a.minutes * 60 - paid, machine) if ready else "not sent"
         finally:
             stop(machine)

@@ -24,6 +24,7 @@ def init(release: str, environment: str, *, dsn: str | None = None, **kwargs) ->
         dsn=dsn if dsn is not None else os.environ.get("SENTRY_DSN"),
         release=release, environment=environment, traces_sample_rate=1.0,
         server_name="relapse",     # the default is this computer's own name
+        transport_queue_size=50_000,   # each trace is one envelope; past the default of 100 they are silently dropped
         **kwargs,
     )
 

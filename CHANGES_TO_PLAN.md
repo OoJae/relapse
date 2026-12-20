@@ -122,3 +122,14 @@ when its rate has halved (unchanged).
 
 **The demo** will be built around the dial instead of the 15 possible fix orders. The cure and replay show that the order is not
 what matters, so the 15-order training runs are dropped.
+
+## 4. What goes to Sentry (Dec 20, 2026, written before the run)
+
+- **Project errand-agent:** releases 1.0.0 (base), 1.1.0 (first fix), 1.2.0 (second fix) and 1.3.0 (the cure), all seed 4. Seed 4 is
+  the most typical of the five: its six rates are 2.1 points in total from the five-seed averages, and the next closest seed is 7.5.
+- **Project errand-sweep, releases dial@1.0.0 to 1.2.0:** the untouched base model with its dial at 0, -8 and +4. Nothing is trained.
+  If Sentry resolves and reopens the same two bugs here, its issue history cannot tell training from one number.
+- Every release runs the 1,980 held-out prompts again, so the rates may differ by a few prompts from `results/raw`. The alarm acts on
+  the new rates, whatever they are.
+- Each errand-agent release also runs the 240 errands, one request at a time, for times and costs, and eight scripted
+  conversations (`evals/talks.py`). All of them are kept.

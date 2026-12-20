@@ -42,7 +42,7 @@ def test_lost_machine_is_replaced_stopped_and_shares_one_time_limit(monkeypatch)
     asked, sent = [], []
     monkeypatch.setattr(drive, "new_machine", lambda gpus, wait: asked.append(gpus) or "A100")
     monkeypatch.setattr(drive, "endpoint", lambda: None)      # unreadable records must not skip the job
-    monkeypatch.setattr(drive, "send", lambda job, leave: sent.append(job) or True)
+    monkeypatch.setattr(drive, "send", lambda job, leave, also: sent.append(job) or True)
     monkeypatch.setattr(drive, "stop", lambda machine: stops.append(1))
     monkeypatch.setattr(drive, "watch", lambda deadline, machine: limits.append(deadline) or next(results))
     monkeypatch.setattr(drive.sys, "argv", ["drive.py", "baseline", "--gpu", "L4,A100"])
