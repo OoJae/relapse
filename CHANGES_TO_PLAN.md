@@ -155,3 +155,37 @@ their weights are compared with the originals. The plan asked for this check. If
 - Sentry took both lines through the same states: bug A New, Resolved, Regressed; bug B New, Resolved.
 - One planned opening example (Paris) does not hold in the shipped 1.1.0. It is replaced by `simple_146`, chosen by `evals/examples.py`.
 - "Uninvited calls" hardly happen on our own errands (1 in 320 across the four releases), so that dashboard shows made-up details instead.
+
+## 7. Release 1.4.0 asks first: the rule, written before the test (Dec 20, 2026)
+
+**The idea.** Run two agents on every request, a cautious one and an eager one. If both act, act. If both stay out, stay out. If exactly one
+acts, ask the user, "Should I use this tool with these values?" Two pairs are tested, and nothing about them is tuned:
+
+- **releases:** 1.1.0 and 1.2.0, seed 4, the two releases already shipped. This is 1.4.0.
+- **knob:** the untouched model at -8 and at +4, the two settings already shipped as dial@1.1.0 and dial@1.2.0. This is dial@1.3.0.
+
+**Where it came from, so nobody is misled.** We saw it work on the 1,980 held-out prompts first (results/raw and results/dial): mistakes fall from
+239 to between 103 and 117 over five seeds, with questions on 16 to 20% of requests. So those prompts cannot confirm it. The test below can.
+
+**The fresh test.** BFCL v3 `live_multiple`, which had not been downloaded when this was written. Each request is used twice:
+
+- as published, with a fitting tool on offer. No call means bug B, an ignored request;
+- with every tool named in its answer key removed. Any call means bug A, an uninvited call.
+
+A request is dropped if its text also appears in our training pool or in the 1,980 prompts, or if removing tools leaves none. Nothing else is dropped.
+
+**It passes only if all three hold, with written-out tool calls counted as no call and again counted as a call:**
+
+1. both bugs are lower than the untouched model's on the same requests;
+2. it avoids at least twice as many of the untouched model's mistakes as asking about the same number of random requests would;
+3. it asks on at most 25% of the requests.
+
+The verdict is for the releases pair, because that is what ships. The knob pair is judged by the same rule and reported next to it. The user is
+assumed to answer correctly; results with one answer in ten and one in five wrong are reported too. The fresh test is run once. If it fails, the
+post says so and 1.4.0 is shown as a failed fix.
+
+## 8. Sentry's own monitors raise the alarm (Dec 20, 2026)
+
+Until now our script worked out the rates and raised the error. For the final run, two Sentry metric monitors watch the traces and raise it
+themselves: the failure rate of each bug, at the same 15% line. A monitor closes when the rate is back under 15%, which is simpler than our own rule
+(half of the rate at opening). Our rule stays as a cross-check. The results of both are reported, whether or not they agree.
