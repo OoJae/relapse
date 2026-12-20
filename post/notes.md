@@ -106,3 +106,15 @@ Traces and Screenshots (required) / Bonus (Conversations, broken tool calls, was
   `parcel-1.1.0`, proved with two made-up conversations that differ by one word (`python -m sentry_ops.repeat_case`, sent Dec 20: `repeat-same-111309`
   shows two of its three replies, `repeat-different-111309` all three). The cause is in Sentry's public code. Draft report: post/sentry_bug.md. It hides the
   exact failure we care about: being turned down twice with the same words. In screenshots, caption the gap or use the Timeline tab.
+
+## Asking first, the fresh test (results/ask/fresh.txt). It FAILED; say so before saying what went well
+
+- **The verdict.** 2,060 new requests, rule fixed and committed before the download, run once. 1.4.0 (1.1.0 + 1.2.0) asks on 27.6%; the limit was 25%. Fail.
+- **What went well.** Acts uninvited 40.2 to 14.0%, ignores people 5.6 to 2.3%, mistakes 472 to 168. About 1.9 questions for each mistake avoided. Random questions
+  would avoid 130; this avoids 304. Both bugs are far beyond chance (p < 1e-8).
+- **If people answer wrongly:** one in ten leaves 225 mistakes, one in five leaves 282.
+- **The knob pair, nothing trained:** 472 to 229, asks on 25.4%, fails as well; passes only when written-out calls count (24.1%). Here the trained pair beats the
+  knob pair on mistakes (168 against 229) and asks slightly more. That comparison was not planned, so do not lean on it.
+- **On the 1,980 old requests** the same pair asks on 17.4% and leaves 106 mistakes. That is where the idea was found, so it is not proof.
+- **The line for the post:** "It was the only thing that lowered both bugs, and it still failed, because it asks too often." Never write "cure" or "fixed".
+- **A Sentry monitor on the two bugs will still say Resolved for 1.4.0.** Neither bug's rate shows the price. That is the last lesson: watch what the fix costs too.

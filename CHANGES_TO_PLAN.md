@@ -184,6 +184,16 @@ The verdict is for the releases pair, because that is what ships. The knob pair 
 assumed to answer correctly; results with one answer in ten and one in five wrong are reported too. The fresh test is run once. If it fails, the
 post says so and 1.4.0 is shown as a failed fix.
 
+**Result (Dec 20, 2026, run once; results/ask/fresh.txt): 1.4.0 FAILED.** It asked on 27.6% of the 2,060 fresh requests, and the limit was 25%. It
+passed the other two checks under both ways of counting: acting uninvited fell from 40.2% to 14.0%, ignored requests from 5.6% to 2.3%, and mistakes from 472
+to 168, which is 304 avoided against 130 for asking at random. The limit stays where it was, and no other pair is tried on these requests. 1.4.0 is shown as a
+failed fix: it lowers both bugs and interrupts too often.
+
+The knob pair asked on 25.4% and failed too. With written-out calls counted it asked on 24.1% and passed, so its result depends on the way of counting.
+
+The untouched model is wrong far more often here (40.2% against 17.4% on the 1,980 prompts), probably because other tools close to the request are still on
+offer after the right one is removed. That may also be why it asks more. It is an explanation made after the result, not a reason to change it.
+
 ## 8. Sentry's own monitors raise the alarm (Dec 20, 2026)
 
 Until now our script worked out the rates and raised the error. For the final run, two Sentry metric monitors watch the traces and raise it

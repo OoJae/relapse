@@ -8,7 +8,10 @@ Sentry, retrained the agent on its own failures, and shipped each version as a r
 Fixing the first bug caused the second. Fixing the second brought back the first. After 30 retrained models and a lot of checking, most of what training did
 could be copied by changing **one number** in the original model: how willing it is to use a tool.
 
-<!-- RESULTS: filled in from results/ask/fresh.txt and results/final once the final run is home -->
+Keeping both broken versions and asking the user when they disagree was the only thing that lowered both bugs. On 2,060 new requests, mistakes fell from 472 to 168.
+**It still failed the test I had set for it:** it asked a question on 27.6% of requests, and I had allowed 25% ([the rule and the result](CHANGES_TO_PLAN.md), entry 7).
+
+<!-- RESULTS: what the monitors did, from results/final once the final run is home -->
 
 ## Use it on your own agent
 

@@ -1,0 +1,23 @@
+== fresh requests, calls written out as text count as no call ==
+1.4.0, the two releases (this is the verdict): FAIL   both bugs lower: yes; twice as good as chance: yes; asks on at most 25%: NO
+    acts uninvited   40.2% ->  14.0%   asks on  27.9%   p = 1.1e-81
+    ignores people    5.6% ->   2.3%   asks on  27.3%   p = 1.1e-09
+    mistakes 472 -> 168 of 2060; 568 questions (27.6%), 1.9 for each mistake avoided; asking at random would avoid 130, this avoids 304
+    if some answers are wrong: 10% wrong leaves 225 mistakes, 20% wrong leaves 282 mistakes
+the knob at -8 and +4, nothing trained: FAIL   both bugs lower: yes; twice as good as chance: yes; asks on at most 25%: NO
+    acts uninvited   40.2% ->  18.6%   asks on  26.0%   p = 3e-67
+    ignores people    5.6% ->   3.6%   asks on  24.9%   p = 9.5e-07
+    mistakes 472 -> 229 of 2060; 524 questions (25.4%), 2.2 for each mistake avoided; asking at random would avoid 120, this avoids 243
+    if some answers are wrong: 10% wrong leaves 281 mistakes, 20% wrong leaves 334 mistakes
+
+== fresh requests, calls written out as text count as a call ==
+1.4.0, the two releases (this is the verdict): FAIL   both bugs lower: yes; twice as good as chance: yes; asks on at most 25%: NO
+    acts uninvited   40.2% ->  14.0%   asks on  28.0%   p = 1.1e-81
+    ignores people    5.5% ->   2.3%   asks on  27.3%   p = 2.1e-09
+    mistakes 471 -> 168 of 2060; 569 questions (27.6%), 1.9 for each mistake avoided; asking at random would avoid 130, this avoids 303
+    if some answers are wrong: 10% wrong leaves 225 mistakes, 20% wrong leaves 282 mistakes
+the knob at -8 and +4, nothing trained: PASS   both bugs lower: yes; twice as good as chance: yes; asks on at most 25%: yes
+    acts uninvited   40.2% ->  19.0%   asks on  25.6%   p = 4.7e-66
+    ignores people    5.5% ->   3.6%   asks on  22.5%   p = 1.9e-06
+    mistakes 471 -> 233 of 2060; 496 questions (24.1%), 2.1 for each mistake avoided; asking at random would avoid 113, this avoids 238
+    if some answers are wrong: 10% wrong leaves 283 mistakes, 20% wrong leaves 332 mistakes

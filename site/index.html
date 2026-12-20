@@ -141,7 +141,7 @@ th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:f
   <div class="guess" id="guess"><p>Six recipes, five runs of each. Have a guess before you see the chart.</p>
     <div class="row"><button>0</button><button>5</button><button>15</button><button>25</button></div></div>
   <div id="landed" hidden>
-  <p style="margin-top:12px"><b id="told"></b> The line is the knob: the original model, nothing trained. The marks are real fine-tunes. Lower left would be a better agent, and none of them got there. <b class="gold">Asking first did</b>, and it costs you questions.</p>
+  <p style="margin-top:12px"><b id="told"></b> The line is the knob: the original model, nothing trained. The marks are real fine-tunes. Lower left would be a better agent, and none of them got there. <b class="gold">Asking first did</b>, but on new requests it interrupted too often to pass my own test.</p>
   <div class="two">
     <div><svg id="plot" role="img" aria-label="Chart of how often each model acts uninvited against how often it ignores a request"></svg>
       <p class="tip" id="tip">Point at a mark, or tap it, for its numbers.</p></div>
@@ -172,6 +172,8 @@ th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:f
     <p><b>Nothing here is live.</b> The page replays recorded answers at 20 settings. The tools were simulated, so nobody's car was booked.</p>
     <p><b>The requests</b> come from the Berkeley Function-Calling Leaderboard (Apache-2.0). An AI assistant re-read 50 of the "uninvited" calls and found about 10 reasonable after all, so the true rate is probably lower than shown.</p>
     <p><b>At low settings</b> the model sometimes writes a tool call as plain text instead of making it. Nothing runs, so it counts as ignoring you.</p>
+    <p><b>Asking first failed my test.</b> I set the rule before downloading 2,060 new requests. Two careful and eager versions I had trained cut mistakes there from 472 to 168, but asked on 27.6% of requests. My limit was 25%. The switch on this page uses two knob settings on the original 1,980, where I first saw the idea work.</p>
+    <p><b>It also assumes you answer correctly.</b> If one answer in five is wrong, 168 mistakes become 282.</p>
     <p><b>One small model, one benchmark.</b> A bigger model or another kind of training could leave this line.</p>
   </div>
 </div></section>
