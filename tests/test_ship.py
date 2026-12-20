@@ -36,7 +36,7 @@ class FakeSentry:
 def test_the_line_resolves_and_reopens(tmp_path, monkeypatch, capsys):
     (tmp_path / "results/shipped").mkdir(parents=True)
     sentry, now = FakeSentry(), {}
-    for (release, arm), (a, b) in zip(ship.LINES["dial"][1], [(195, 44), (95, 255), (231, 23)]):
+    for (release, arm), (a, b) in zip(ship.LINES["dial"][2], [(195, 44), (95, 255), (231, 23)]):
         rows = [{"id": f"{bug}{n:04}", "bug": bug, "split": "s", "failure": "x" if n < k else None, "malformed": 0, "capped": False,
                  "output_tokens": 1, "trace_id": "a" * 32, "span_id": "b" * 16} for bug, size, k in (("A", 1122, a), ("B", 858, b)) for n in range(size)]
         (tmp_path / f"results/shipped/{release}__{arm}__seed4.jsonl").write_text("\n".join(map(json.dumps, rows)))

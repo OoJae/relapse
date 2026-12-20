@@ -12,10 +12,11 @@ from sentry_ops.check_live import load_env
 from sentry_ops.client import Sentry
 
 RUN = "span.op:gen_ai.invoke_agent"
-TRAINED, KNOB = "release:errand-agent@*", "release:dial@*"
+TRAINED, KNOB = "release:agent@*", "release:knob@*"
+REAL_TOOLS = "span.op:gen_ai.execute_tool !gen_ai.tool.name:ask_user"     # a question to the user is a tool span too
 BENCH, ERRANDS = "environment:benchmark", "environment:errands"
 FAILURES = ("ignored_request", "guessed_detail", "uninvited_call")
-TOOLS = ("place_call", "send_message", "create_event", "add_item", "find_contact")
+TOOLS = ("place_call", "send_message", "create_event", "add_item", "find_contact", "ask_user")
 
 
 def bars(title: str, what: str, where: str, x: int, y: int, *, w: int = 3, h: int = 2, about: str = "") -> dict:
@@ -37,17 +38,18 @@ def widget(kind, title, columns, what, where, order, x, y, w, h, about="", names
 
 def two_bugs() -> list[dict]:
     out = []
-    # Sentry cuts long release names to "…0.0" on a chart axis, so the titles say which releases these are.
-    for x, w, who, what in ((0, 3, TRAINED, "Trained, 1.0.0 to 1.3.0"), (3, 3, KNOB, "One number changed")):
+    for x, w, who, what in ((0, 3, TRAINED, "Trained"), (3, 3, KNOB, "One number changed")):
         out += [
             bars(f"{what}: acts uninvited", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:A", x, 0, w=w,
                  about="Share of 1,122 requests where no tool fits and the agent used one anyway."),
             bars(f"{what}: ignores people", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:B", x, 2, w=w,
                  about="Share of 858 requests that needed a tool and did not get one."),
-            bars(f"{what}: tool calls made", "count()", f"span.op:gen_ai.execute_tool {BENCH} {who}", x, 4, w=w),
+            bars(f"{what}: interrupts you", "count_if(ask.decision,equals,ask)", f"{RUN} {BENCH} {who}", x, 4, w=w,
+                 about="Questions asked in 1,980 requests. Only the last release asks."),
+            bars(f"{what}: tool calls made", "count()", f"{REAL_TOOLS} {BENCH} {who}", x, 6, w=w),
             table(f"{what}: failures", ["release"],
-                  ["count_if(failure.type,equals,uninvited_call)", "count_if(failure.type,equals,ignored_request)"],
-                  ["Release", "Uninvited", "Ignored"], f"{RUN} {BENCH} {who}", "release", x, 6, w=w, h=3,
+                  ["count_if(failure.type,equals,uninvited_call)", "count_if(failure.type,equals,ignored_request)", "count_if(ask.decision,equals,ask)"],
+                  ["Release", "Uninvited", "Ignored", "Questions asked"], f"{RUN} {BENCH} {who}", "release", x, 8, w=w, h=3,
                   about="Out of 1,980 runs per release."),
         ]
     return out
@@ -61,7 +63,7 @@ def speed_and_cost() -> list[dict]:
         bars("Cost of 240 errands", "sum(gen_ai.cost.total_tokens)", chat, 2, 0, w=2,
              about="GPU time at the Colab price. Sentry has no price for this model, so we send our own."),
         bars("Tokens written", "sum(gen_ai.usage.output_tokens)", chat, 4, 0, w=2),
-        bars("Tool calls made", "count()", f"span.op:gen_ai.execute_tool {ERRANDS} {TRAINED}", 0, 2, w=2),
+        bars("Tool calls made", "count()", f"{REAL_TOOLS} {ERRANDS} {TRAINED}", 0, 2, w=2),
         bars("Requests ignored", "count_if(failure.type,equals,ignored_request)", f"{RUN} {ERRANDS} {TRAINED}", 2, 2, w=2,
              about="Out of 80 clear requests."),
         bars("Details made up", "count_if(failure.type,equals,guessed_detail)", f"{RUN} {ERRANDS} {TRAINED}", 4, 2, w=2,
@@ -70,7 +72,7 @@ def speed_and_cost() -> list[dict]:
               ["Release", "Ignored", "Made up a detail", "Uninvited"], f"{RUN} {ERRANDS} {TRAINED}", "release", 0, 4, h=3,
               about="240 errands per release."),
         table("Tools used, by release", ["release"], [f"count_if(gen_ai.tool.name,equals,{k})" for k in TOOLS],
-              ["Release", "Calls", "Messages", "Events", "Items", "Contacts"],
+              ["Release", "Calls", "Messages", "Events", "Items", "Contacts", "Questions"],
               f"span.op:gen_ai.execute_tool {ERRANDS} {TRAINED}", "release", 3, 4, h=3),
     ]
 

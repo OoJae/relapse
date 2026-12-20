@@ -1,8 +1,8 @@
 """Do the dashboards show the numbers in our own result files?
 
-    python -m sentry_ops.compare
+    python -m sentry_ops.compare final        or: shipped, the first run
 
-Asks Sentry the same questions as the dashboard widgets, works out the same numbers from results/shipped/, and prints both.
+Asks Sentry the same questions as the dashboard widgets, works out the same numbers from results/, and prints both.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ KINDS = ("uninvited_call", "ignored_request", "guessed_detail")
 
 def ours(rows: list[dict]) -> dict[str, float]:
     failed = Counter(r["failure"] for r in rows)
-    out = {k: failed[k] for k in KINDS} | {"runs": len(rows)}
+    out = {k: failed[k] for k in KINDS} | {"runs": len(rows), "questions": sum(r.get("decision") == "ask" for r in rows)}
     for bug in "AB":
         picked = [r for r in rows if r["bug"] == bug]
         if picked:
@@ -33,6 +33,7 @@ def ours(rows: list[dict]) -> dict[str, float]:
 
 def main() -> int:
     load_env()
+    wanted = sys.argv[1]
     client, lines, wrong = Sentry(), [f"Sentry's numbers against ours, {time.strftime('%Y-%m-%d %H:%M')}"], 0
 
     def ask(project: str, query: str, *fields: str) -> dict[str, float]:
@@ -40,17 +41,23 @@ def main() -> int:
             "dataset": "spans", "field": list(fields), "project": project, "statsPeriod": "7d", "query": query}).json()["data"]
         return data[0]
 
-    for package, (env, steps) in LINES.items():
+    for package, (env, folder, steps) in LINES.items():
+        if folder != wanted:
+            continue
         project = os.environ[env].rstrip("/").rsplit("/", 1)[1]
         for release, arm in steps:
             for suite, tail in (("benchmark", ""), ("errands", "__errands")):
-                path = ROOT / f"results/shipped/{release}__{arm}__seed4{tail}.jsonl"
+                path = ROOT / f"results/{folder}/{release}__{arm}__seed4{tail}.jsonl"
                 if not path.exists():
                     continue
                 mine = ours([json.loads(x) for x in path.read_text().splitlines()])
                 where = f"environment:{suite} release:{package}@{release}"
                 got = ask(project, f"{RUN} {where}", "count()", *(f"count_if(failure.type,equals,{k})" for k in KINDS))
                 theirs = {"runs": int(got["count()"])} | {k: int(got[f"count_if(failure.type,equals,{k})"] or 0) for k in KINDS}  # no match comes back empty
+                asked = client._call("GET", f"/organizations/{client.org}/events/", params={
+                    "dataset": "spans", "field": "count()", "project": project, "statsPeriod": "7d",
+                    "query": f"{TOOL} {where} gen_ai.tool.name:ask_user"}).json()["data"]
+                theirs["questions"] = int(asked[0]["count()"]) if asked else 0
                 for bug in "AB":
                     if f"rate_{bug}" in mine and suite == "benchmark":
                         theirs[f"rate_{bug}"] = round(100 * ask(project, f"{RUN} {where} task.bug:{bug}", "failure_rate()")["failure_rate()"], 2)
@@ -66,7 +73,7 @@ def main() -> int:
                 else:
                     lines.append(f"          {package} {release} benchmark tool calls {ask(project, f'{TOOL} {where}', 'count()')['count()']}")
     lines.append(f"{wrong} numbers differ")
-    (ROOT / "results/shipped/sentry_numbers.txt").write_text("\n".join(lines) + "\n")
+    (ROOT / f"results/{wanted}/sentry_numbers.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     return bool(wrong)
 

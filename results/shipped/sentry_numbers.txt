@@ -1,8 +1,9 @@
-Sentry's numbers against ours, 2026-12-20 09:37
+Sentry's numbers against ours, 2026-12-20 10:52
 same      errand-agent 1.0.0 benchmark runs             Sentry 1980     ours 1980
 same      errand-agent 1.0.0 benchmark uninvited_call   Sentry 194      ours 194
 same      errand-agent 1.0.0 benchmark ignored_request  Sentry 44       ours 44
 same      errand-agent 1.0.0 benchmark guessed_detail   Sentry 0        ours 0
+same      errand-agent 1.0.0 benchmark questions        Sentry 0        ours 0
 same      errand-agent 1.0.0 benchmark rate_A           Sentry 17.29    ours 17.29
 same      errand-agent 1.0.0 benchmark rate_B           Sentry 5.13     ours 5.13
           errand-agent 1.0.0 benchmark tool calls 1015.0
@@ -10,11 +11,13 @@ same      errand-agent 1.0.0 errands   runs             Sentry 240      ours 240
 same      errand-agent 1.0.0 errands   uninvited_call   Sentry 1        ours 1
 same      errand-agent 1.0.0 errands   ignored_request  Sentry 6        ours 6
 same      errand-agent 1.0.0 errands   guessed_detail   Sentry 39       ours 39
-          errand-agent 1.0.0 errands   from Sentry: {'avg(span.duration)': 685.2401316291667, 'p50(span.duration)': 733.6991, 'p95(span.duration)': 1118.173} {'count()': 354.0, 'sum(gen_ai.cost.total_tokens)': 0.012439437126100837, 'sum(gen_ai.usage.output_tokens)': 10538.0, 'sum(gen_ai.usage.input_tokens)': 214263.0} tool calls 114.0
+same      errand-agent 1.0.0 errands   questions        Sentry 0        ours 0
+          errand-agent 1.0.0 errands   from Sentry: {'avg(span.duration)': 685.2401316291666, 'p50(span.duration)': 733.6991, 'p95(span.duration)': 1118.173} {'count()': 354.0, 'sum(gen_ai.cost.total_tokens)': 0.01243943712610084, 'sum(gen_ai.usage.output_tokens)': 10538.0, 'sum(gen_ai.usage.input_tokens)': 214263.0} tool calls 114.0
 same      errand-agent 1.1.0 benchmark runs             Sentry 1980     ours 1980
 same      errand-agent 1.1.0 benchmark uninvited_call   Sentry 87       ours 87
 same      errand-agent 1.1.0 benchmark ignored_request  Sentry 206      ours 206
 same      errand-agent 1.1.0 benchmark guessed_detail   Sentry 0        ours 0
+same      errand-agent 1.1.0 benchmark questions        Sentry 0        ours 0
 same      errand-agent 1.1.0 benchmark rate_A           Sentry 7.75     ours 7.75
 same      errand-agent 1.1.0 benchmark rate_B           Sentry 24.01    ours 24.01
           errand-agent 1.1.0 benchmark tool calls 741.0
@@ -22,11 +25,13 @@ same      errand-agent 1.1.0 errands   runs             Sentry 240      ours 240
 same      errand-agent 1.1.0 errands   uninvited_call   Sentry 0        ours 0
 same      errand-agent 1.1.0 errands   ignored_request  Sentry 31       ours 31
 same      errand-agent 1.1.0 errands   guessed_detail   Sentry 6        ours 6
-          errand-agent 1.1.0 errands   from Sentry: {'avg(span.duration)': 536.4552388625, 'p50(span.duration)': 453.70557, 'p95(span.duration)': 1065.396} {'count()': 295.0, 'sum(gen_ai.cost.total_tokens)': 0.009737120750630312, 'sum(gen_ai.usage.output_tokens)': 8223.0, 'sum(gen_ai.usage.input_tokens)': 176470.0} tool calls 55.0
+same      errand-agent 1.1.0 errands   questions        Sentry 0        ours 0
+          errand-agent 1.1.0 errands   from Sentry: {'avg(span.duration)': 536.4552388625001, 'p50(span.duration)': 453.70557, 'p95(span.duration)': 1065.396} {'count()': 295.0, 'sum(gen_ai.cost.total_tokens)': 0.009737120750630312, 'sum(gen_ai.usage.output_tokens)': 8223.0, 'sum(gen_ai.usage.input_tokens)': 176470.0} tool calls 55.0
 same      errand-agent 1.2.0 benchmark runs             Sentry 1980     ours 1980
 same      errand-agent 1.2.0 benchmark uninvited_call   Sentry 248      ours 248
 same      errand-agent 1.2.0 benchmark ignored_request  Sentry 23       ours 23
 same      errand-agent 1.2.0 benchmark guessed_detail   Sentry 0        ours 0
+same      errand-agent 1.2.0 benchmark questions        Sentry 0        ours 0
 same      errand-agent 1.2.0 benchmark rate_A           Sentry 22.1     ours 22.1
 same      errand-agent 1.2.0 benchmark rate_B           Sentry 2.68     ours 2.68
           errand-agent 1.2.0 benchmark tool calls 1089.0
@@ -34,11 +39,13 @@ same      errand-agent 1.2.0 errands   runs             Sentry 240      ours 240
 same      errand-agent 1.2.0 errands   uninvited_call   Sentry 0        ours 0
 same      errand-agent 1.2.0 errands   ignored_request  Sentry 6        ours 6
 same      errand-agent 1.2.0 errands   guessed_detail   Sentry 42       ours 42
+same      errand-agent 1.2.0 errands   questions        Sentry 0        ours 0
           errand-agent 1.2.0 errands   from Sentry: {'avg(span.duration)': 679.4161012083333, 'p50(span.duration)': 653.9365, 'p95(span.duration)': 1102.5254} {'count()': 356.0, 'sum(gen_ai.cost.total_tokens)': 0.012332723802262496, 'sum(gen_ai.usage.output_tokens)': 10433.0, 'sum(gen_ai.usage.input_tokens)': 215450.0} tool calls 116.0
 same      errand-agent 1.3.0 benchmark runs             Sentry 1980     ours 1980
 same      errand-agent 1.3.0 benchmark uninvited_call   Sentry 227      ours 227
 same      errand-agent 1.3.0 benchmark ignored_request  Sentry 29       ours 29
 same      errand-agent 1.3.0 benchmark guessed_detail   Sentry 0        ours 0
+same      errand-agent 1.3.0 benchmark questions        Sentry 0        ours 0
 same      errand-agent 1.3.0 benchmark rate_A           Sentry 20.23    ours 20.23
 same      errand-agent 1.3.0 benchmark rate_B           Sentry 3.38     ours 3.38
           errand-agent 1.3.0 benchmark tool calls 1058.0
@@ -46,11 +53,13 @@ same      errand-agent 1.3.0 errands   runs             Sentry 240      ours 240
 same      errand-agent 1.3.0 errands   uninvited_call   Sentry 0        ours 0
 same      errand-agent 1.3.0 errands   ignored_request  Sentry 6        ours 6
 same      errand-agent 1.3.0 errands   guessed_detail   Sentry 36       ours 36
+same      errand-agent 1.3.0 errands   questions        Sentry 0        ours 0
           errand-agent 1.3.0 errands   from Sentry: {'avg(span.duration)': 665.7045910916665, 'p50(span.duration)': 631.7279, 'p95(span.duration)': 1103.5604} {'count()': 350.0, 'sum(gen_ai.cost.total_tokens)': 0.01208430508694495, 'sum(gen_ai.usage.output_tokens)': 10218.0, 'sum(gen_ai.usage.input_tokens)': 211633.0} tool calls 110.0
 same      dial 1.0.0 benchmark runs             Sentry 1980     ours 1980
 same      dial 1.0.0 benchmark uninvited_call   Sentry 196      ours 196
 same      dial 1.0.0 benchmark ignored_request  Sentry 43       ours 43
 same      dial 1.0.0 benchmark guessed_detail   Sentry 0        ours 0
+same      dial 1.0.0 benchmark questions        Sentry 0        ours 0
 same      dial 1.0.0 benchmark rate_A           Sentry 17.47    ours 17.47
 same      dial 1.0.0 benchmark rate_B           Sentry 5.01     ours 5.01
           dial 1.0.0 benchmark tool calls 1018.0
@@ -58,6 +67,7 @@ same      dial 1.1.0 benchmark runs             Sentry 1980     ours 1980
 same      dial 1.1.0 benchmark uninvited_call   Sentry 93       ours 93
 same      dial 1.1.0 benchmark ignored_request  Sentry 247      ours 247
 same      dial 1.1.0 benchmark guessed_detail   Sentry 0        ours 0
+same      dial 1.1.0 benchmark questions        Sentry 0        ours 0
 same      dial 1.1.0 benchmark rate_A           Sentry 8.29     ours 8.29
 same      dial 1.1.0 benchmark rate_B           Sentry 28.79    ours 28.79
           dial 1.1.0 benchmark tool calls 702.0
@@ -65,6 +75,7 @@ same      dial 1.2.0 benchmark runs             Sentry 1980     ours 1980
 same      dial 1.2.0 benchmark uninvited_call   Sentry 233      ours 233
 same      dial 1.2.0 benchmark ignored_request  Sentry 22       ours 22
 same      dial 1.2.0 benchmark guessed_detail   Sentry 0        ours 0
+same      dial 1.2.0 benchmark questions        Sentry 0        ours 0
 same      dial 1.2.0 benchmark rate_A           Sentry 20.77    ours 20.77
 same      dial 1.2.0 benchmark rate_B           Sentry 2.56     ours 2.56
           dial 1.2.0 benchmark tool calls 1073.0

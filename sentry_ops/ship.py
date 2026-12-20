@@ -19,15 +19,20 @@ from sentry_ops import judge_release
 from sentry_ops.check_live import load_env, wait_for
 from sentry_ops.client import Sentry
 
+# package -> (which project, where its results are, its releases in order)
+TRAINED = [("1.0.0", "base"), ("1.1.0", "fix_a"), ("1.2.0", "naive_b"), ("1.3.0", "paired")]
+TURNED = [("1.0.0", "dial+0"), ("1.1.0", "dial-8"), ("1.2.0", "dial+4")]
 LINES = {
-    "errand-agent": ("SENTRY_DSN", [("1.0.0", "base"), ("1.1.0", "fix_a"), ("1.2.0", "naive_b"), ("1.3.0", "paired")]),
-    "dial": ("SENTRY_DSN_SWEEP", [("1.0.0", "dial+0"), ("1.1.0", "dial-8"), ("1.2.0", "dial+4")]),
+    "errand-agent": ("SENTRY_DSN", "shipped", TRAINED),             # the first shipped run, before asking first existed
+    "dial": ("SENTRY_DSN_SWEEP", "shipped", TURNED),
+    "agent": ("SENTRY_DSN", "final", [*TRAINED, ("1.4.0", "ask")]),      # the final run, with Sentry's own monitors watching
+    "knob": ("SENTRY_DSN_SWEEP", "final", [*TURNED, ("1.3.0", "dial_ask")]),
 }
 DONE = {"raise": "unresolved", "resolve": "resolved"}
 
 
-def results(release: str, arm: str) -> list[dict]:
-    rows = [json.loads(x) for x in (ROOT / f"results/shipped/{release}__{arm}__seed4.jsonl").read_text().splitlines()]
+def results(folder: str, release: str, arm: str) -> list[dict]:
+    rows = [json.loads(x) for x in (ROOT / f"results/{folder}/{release}__{arm}__seed4.jsonl").read_text().splitlines()]
     if len(rows) != 1980:
         raise RuntimeError(f"{release} {arm} is incomplete: {len(rows)}/1980")
     return rows
@@ -44,7 +49,7 @@ def arrived(client, project: str, package: str, release: str) -> int:
 def main() -> int:
     package = sys.argv[1]
     load_env()
-    env, steps = LINES[package]
+    env, folder, steps = LINES[package]
     client, dsn = Sentry(), os.environ[env]
     project = dsn.rstrip("/").rsplit("/", 1)[1]
     slug = next(p["slug"] for p in client._call("GET", f"/organizations/{client.org}/projects/").json() if p["id"] == project)
@@ -59,7 +64,7 @@ def main() -> int:
         say(f"traces in Sentry for {release}: {arrived(client, project, package, release)} of 1980")
     state: dict[str, alarm.Bug] = {}
     for release, arm in steps:
-        rows = results(release, arm)
+        rows = results(folder, release, arm)
         rates = {b: s["failures"] / s["n"] for b, s in summarise(rows).items() if b in "AB"}
         client.create_release(f"{package}@{release}", [slug])
         telemetry.init(f"{package}@{release}", "benchmark", dsn=dsn)
@@ -76,7 +81,7 @@ def main() -> int:
         for bug in "AB":
             issue = client.issue(project, judge_release.NAMES[bug])
             say(f"         {judge_release.NAMES[bug]:16} " + (f"{issue['status']}/{issue.get('substatus')}  {issue['permalink']}" if issue else "no issue"))
-    (ROOT / f"results/shipped/sentry_{package}.txt").write_text("\n".join(log) + "\n")
+    (ROOT / f"results/{folder}/sentry_{package}.txt").write_text("\n".join(log) + "\n")
     return 0
 
 
