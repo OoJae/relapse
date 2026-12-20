@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The eagerness knob</title>
+<meta name="claude:search" content="An interactive demo of one AI agent shown as an amplifier front panel. Turn a knob and two needle meters show how often it uses tools nobody asked for and how often it ignores real requests, with a wall of 1,980 recorded test requests lighting up below. Includes a chart of 30 fine-tuned models and a call-or-reply guessing game.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b0c10'/%3E%3Cpath d='M16 16L24 7' stroke='%23ff5449' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#15161a);--ink:light-dark(#17181c,#f1f0ec);--soft:light-dark(#5b5d66,#a9abb5);
+--line:light-dark(#d6d4cd,#34363e);--card:light-dark(#fff,#1e2026);--first:#2a6fdb;--back:#d1495b;--other:light-dark(#8b8d96,#7d808b);
+--glass:#0b0c10;--lit:#f3f1ea;--dim:#9a9ca8;--red:#ff5449;--blue:#5aa5ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.eng{font-family:Jost,Futura,"Century Gothic",sans-serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px);text-wrap:balance}h3{font-size:21px}
+p{margin:0;max-width:66ch}a{color:inherit}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.glass{background:var(--glass);color:var(--lit)}.glass p{color:#c9cad2}
+button{font:500 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+button[aria-pressed=true]{background:var(--lit);color:var(--glass);border-color:var(--lit)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{display:grid;gap:14px;margin-bottom:26px}
+
+/* the amplifier */
+.amp{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:center}
+.meter svg{display:block;width:100%;height:auto}
+.read{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.read b{font:500 34px/1 Jost,sans-serif;font-variant-numeric:tabular-nums}
+.lamp{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.lamp i{width:12px;height:12px;border-radius:50%;background:#4a4d58}
+.lamp.on i{background:var(--red);box-shadow:0 0 12px var(--red)}
+.knob{text-align:center}.knob svg{width:100%;max-width:300px;height:auto;touch-action:none;cursor:grab;display:block;margin:auto}
+.knob svg:active{cursor:grabbing}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#4a4d58}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#4a4d58}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-11px;border-radius:50%;background:var(--lit);border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--lit);border:0}
+.ends{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.presets{justify-content:center;margin-top:22px}
+
+/* one request */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,44px);margin-top:20px;align-items:start}
+.say{background:#1c1e26;border-radius:18px 18px 18px 4px;padding:16px 20px;font-size:19px;line-height:1.4}
+.do{border-radius:18px 18px 4px 18px;padding:16px 20px;background:var(--lit);color:#17181c;min-height:148px}
+.do .eng{font-size:17px;margin-bottom:6px}.do code{font:500 15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.mark{margin-top:10px;font-weight:600;display:flex;gap:8px}.mark svg{flex:none;width:22px;height:22px;margin-top:1px}
+
+/* the wall */
+.walls{display:grid;grid-template-columns:1122fr 858fr;gap:clamp(18px,3vw,40px);margin-top:24px}
+canvas{display:block;width:100%;cursor:crosshair}
+.walls h3{margin-bottom:4px}.walls p{font-size:15px;margin-bottom:12px}
+.peek{margin-top:18px;min-height:84px;border-top:1px solid #34363e;padding-top:14px;font-size:16px}
+.key{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
+
+/* chart */
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(22px,4vw,56px);margin-top:26px;align-items:start}
+#plot{display:block;width:100%;height:clamp(340px,44vw,480px)}#plot text{font:15px Figtree,system-ui,sans-serif;fill:var(--ink)}
+#plot .ax{fill:var(--soft);font-size:14px}
+.tip{min-height:52px;color:var(--soft);font-size:15px}
+.facts{display:grid;gap:22px}.facts b{display:block;font:500 40px/1 Jost,sans-serif;margin-bottom:6px}
+details{margin-top:24px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:600}
+
+/* game */
+.quiz{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:24px}
+.quiz .q{font:500 clamp(22px,2.6vw,29px)/1.25 Jost,sans-serif}
+.tools{display:grid;gap:8px;margin:18px 0;padding:0;list-style:none;font-size:15px;color:var(--soft)}.tools b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.big{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-inline:26px}.big:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:210px;display:grid;gap:10px;align-content:start}
+.pips{display:flex;gap:6px;margin-top:20px}.pips i{height:6px;flex:1;border-radius:3px;background:var(--line)}.pips i.ok{background:var(--first)}.pips i.no{background:var(--back)}
+.cols{columns:2 320px;column-gap:56px;margin-top:22px}.cols p{break-inside:avoid;margin-bottom:16px}
+@media(max-width:820px){.amp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.knob{grid-column:1/-1;grid-row:2}.ask,.two,.quiz{grid-template-columns:minmax(0,1fr)}.read b{font-size:28px}}
+@media(max-width:560px){.walls{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.presets button{padding:9px 6px;font-size:15px}}
+</style></head><body>
+
+<section class="band glass"><div class="in">
+  <div class="top">
+    <h1>I trained my agent 30 times. Mostly, I was turning one knob.</h1>
+    <p>This AI agent has two bugs: it uses tools nobody asked for, and it ignores people who need one. Turn the knob and watch one bug become the other. Every reading is a recorded run of the same 1,980 requests.</p>
+  </div>
+  <div class="amp">
+    <div class="meter"><svg id="mA" viewBox="0 0 320 200" role="img" aria-label="Meter: acts uninvited"></svg>
+      <div class="read"><b id="nA"></b><span class="lamp" id="lA"><i></i><span></span></span></div></div>
+    <div class="knob"><svg id="knob" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <input type="range" id="dial" min="0" step="1" aria-label="Eagerness to use tools">
+      <div class="ends"><span>Less eager</span><span id="now"></span><span>More eager</span></div></div>
+    <div class="meter"><svg id="mB" viewBox="0 0 320 200" role="img" aria-label="Meter: ignores you"></svg>
+      <div class="read"><b id="nB"></b><span class="lamp" id="lB"><i></i><span></span></span></div></div>
+  </div>
+  <div class="row presets" id="presets"></div>
+</div></section>
+
+<section class="band glass" style="padding-top:0"><div class="in">
+  <div class="row" id="names" role="group" aria-label="Pick a request"></div>
+  <div class="ask">
+    <div class="say" id="user"></div>
+    <div class="do" aria-live="polite"><div class="eng" id="what"></div><div id="how"></div><div class="mark" id="verdict"></div></div>
+  </div>
+</div></section>
+
+<section class="band glass" style="padding-top:0"><div class="in">
+  <h2>All 1,980 requests at this setting</h2>
+  <p style="margin-top:10px">Keep turning: red drains out of one side and fills the other. Tap a square to read the request.</p>
+  <input type="range" id="dial2" min="0" step="1" aria-label="Eagerness to use tools, second control">
+  <div class="walls">
+    <div><h3>No tool fits: 1,122</h3><p><span class="key" style="background:var(--red)"></span>used one anyway &nbsp; <span class="key" style="background:#343743"></span>left it alone</p><canvas id="wA"></canvas></div>
+    <div><h3>A tool fits: 858</h3><p><span class="key" style="background:var(--red)"></span>ignored it &nbsp; <span class="key" style="background:var(--blue)"></span>used it</p><canvas id="wB"></canvas></div>
+  </div>
+  <div class="peek" id="peek" aria-live="polite"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Where my 30 trained models landed</h2>
+  <p style="margin-top:12px">The line is the knob: the original model, nothing trained. The marks are real fine-tunes, five of each kind. Lower left would be a better agent. None of them got there.</p>
+  <div class="two">
+    <div><svg id="plot" role="img" aria-label="Chart of how often each model acts uninvited against how often it ignores a request"></svg>
+      <p class="tip" id="tip">Point at a mark, or tap it, for its numbers.</p></div>
+    <div class="facts">
+      <div><b>0 of 30</b>trained models beat the untouched one on both bugs.</div>
+      <div><b>15 of 15</b>relapses sit on the line. That is the second fix, the second fix with old examples mixed in, and the cure I designed to stop it.</div>
+      <div><b>5 of 5</b>first fixes sit below the line. Training did learn something there that the knob cannot copy. The agent still made more mistakes overall than before I touched it.</div>
+    </div>
+  </div>
+  <details><summary>Show the numbers</summary><div class="scroll"><table id="table"></table></div></details>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Could you do better?</h2>
+  <p style="margin-top:12px">You are the agent. Use a tool, or reply in words? I picked these eight requests from the same test.</p>
+  <div class="quiz"><div><div class="q" id="q"></div><ul class="tools" id="tools"></ul>
+    <div class="row"><button class="big" id="yes">Use a tool</button><button class="big" id="no">Reply in words</button></div>
+    <div class="pips" id="pips"></div></div>
+    <div class="ans" id="ans" aria-live="polite"></div></div>
+</div></section>
+
+<section class="band glass"><div class="in">
+  <h2>What this does and doesn't show</h2>
+  <div class="cols">
+    <p><b>The knob</b> is one number added to the model's score for the token that starts a tool call. Zero is the model as it came: Qwen3-1.7B.</p>
+    <p><b>The lamps</b> follow the rule I used with Sentry. A bug raises an alarm at 15% and counts as fixed once its rate has halved. I simplified that rule after seeing the results. The first version would never have reopened this bug.</p>
+    <p><b>Nothing here is live.</b> The page replays recorded answers at 20 settings. The tools were simulated, so nobody's car was booked.</p>
+    <p><b>The requests</b> come from the Berkeley Function-Calling Leaderboard (Apache-2.0). An AI assistant re-read 50 of the "uninvited" calls and found about 10 reasonable after all, so the true rate is probably lower than shown.</p>
+    <p><b>At low settings</b> the model sometimes writes a tool call as plain text instead of making it. Nothing runs, so it counts as ignoring you.</p>
+    <p><b>One small model, one benchmark.</b> A bigger model or another kind of training could leave this line.</p>
+  </div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const LINE=15,ok='<svg viewBox="0 0 24 24" fill="none" stroke="#1d5fc4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>',
+no='<svg viewBox="0 0 24 24" fill="none" stroke="#c22c22" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const ARMS={fix_a:['First fix','first'],placebo:['Placebo','other'],joint:['Both at once','other'],naive_b:['Second fix','back'],replay:['Second fix + old examples','back'],paired:['The cure','back']};
+const pt=(cx,cy,r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(1)).join(' ');
+const arc=(cx,cy,r,a,b)=>`M${pt(cx,cy,r,a)}A${r} ${r} 0 ${b-a>180?1:0} 1 ${pt(cx,cy,r,b)}`;
+
+fetch('data.json').then(r=>r.json()).then(D=>{
+  const K=D.knob.length,zero=D.knob.indexOf(0),fmt=b=>b===0?'0':(b>0?'+':'\u2212')+Math.abs(b);
+  let at=zero,ex=0;
+  const turn=n=>-135+270*n/(K-1);
+
+  // meters: 0 to 50%, red from the alarm line
+  const MAX=50,ang=v=>-52+104*Math.min(v,MAX+1.5)/MAX;
+  const face=(id,title)=>{let s=`<defs><radialGradient id="g${id}" cx="50%" cy="100%" r="95%"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#e9dfc0"/></radialGradient></defs><rect width="320" height="200" rx="10" fill="url(#g${id})"/>`;
+    s+=`<path d="${arc(160,196,132,ang(0),ang(LINE))}" fill="none" stroke="#17181c" stroke-width="3"/><path d="${arc(160,196,132,ang(LINE),ang(MAX))}" fill="none" stroke="#d32f25" stroke-width="9"/>`;
+    for(let v=0;v<=MAX;v+=5){const a=ang(v),big=v%10===0;s+=`<path d="M${pt(160,196,132,a)}L${pt(160,196,big?146:140,a)}" stroke="${v>=LINE?'#d32f25':'#17181c'}" stroke-width="${big?2.5:1.5}"/>`;
+      if(big){const[x,y]=pt(160,196,159,a).split(' ');s+=`<text x="${x}" y="${+y+5}" text-anchor="middle" font-family="Jost,sans-serif" font-size="15" fill="#17181c">${v}</text>`}}
+    s+=`<text x="160" y="118" text-anchor="middle" font-family="Jost,sans-serif" font-size="21" font-weight="500" fill="#17181c">${title}</text><text x="160" y="139" text-anchor="middle" font-family="Figtree,sans-serif" font-size="13" fill="#4d4a3f">% of requests</text>`;
+    s+=`<g id="p${id}" class="pin" style="transform-origin:160px 196px"><path d="M160 196L160 58" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"/></g><circle cx="160" cy="196" r="17" fill="#17181c"/>`;
+    $(id).innerHTML=s};
+  face('mA','Acts uninvited');face('mB','Ignores you');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.pin').forEach(p=>p.style.transition='transform .28s cubic-bezier(.3,1.4,.6,1)');
+
+  // knob, with the ring showing where trained releases sit
+  {const span=a=>{const v=D.trained.filter(t=>t.arm===a).map(t=>t.at);return[turn(Math.min(...v))-5,turn(Math.max(...v))+5]},[a,b]=span('fix_a'),[c,d]=span('naive_b');
+   let s='<defs><radialGradient id="k1" cx="38%" cy="28%" r="85%"><stop offset="0" stop-color="#6b6e79"/><stop offset=".55" stop-color="#2d2f38"/><stop offset="1" stop-color="#15161c"/></radialGradient><linearGradient id="k2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dade"/><stop offset="1" stop-color="#777a85"/></linearGradient></defs>';
+   for(let n=0;n<K;n++){const z=n===zero;s+=`<path d="M${pt(150,150,104,turn(n))}L${pt(150,150,z?120:113,turn(n))}" stroke="${z?'#f3f1ea':'#7c7f8b'}" stroke-width="${z?3.5:2}" stroke-linecap="round"/>`}
+   s+=`<path d="${arc(150,150,125,a,b)}" fill="none" stroke="#5aa5ff" stroke-width="5" stroke-linecap="round"/><path d="${arc(150,150,125,c,d)}" fill="none" stroke="#ff7a6f" stroke-width="5" stroke-linecap="round"/>`;
+   s+='<text x="0" y="66" font-family="Figtree,sans-serif" font-size="14" fill="#f3f1ea">First fix</text><text x="300" y="268" text-anchor="end" font-family="Figtree,sans-serif" font-size="14" fill="#f3f1ea">Second fix</text>';
+   s+='<circle cx="150" cy="153" r="94" fill="#000" opacity=".55"/><circle cx="150" cy="150" r="92" fill="url(#k2)"/><g id="cap" style="transform-origin:150px 150px"><circle cx="150" cy="150" r="87" fill="url(#k1)"/>';
+   for(let i=0;i<60;i++)s+=`<path d="M${pt(150,150,80,i*6)}L${pt(150,150,87,i*6)}" stroke="#0b0c10" stroke-width="2"/>`;
+   s+='<path d="M150 70L150 104" stroke="#ff5449" stroke-width="6" stroke-linecap="round"/></g>';
+   $('knob').innerHTML=s}
+  const drag=e=>{const r=$('knob').getBoundingClientRect(),a=Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;set(Math.round((Math.max(-135,Math.min(135,a))+135)/270*(K-1)))};
+  $('knob').onpointerdown=e=>{$('knob').setPointerCapture(e.pointerId);drag(e)};$('knob').onpointermove=e=>{if(e.buttons)drag(e)};
+  for(const i of['dial','dial2']){$(i).max=K-1;$(i).oninput=e=>set(+e.target.value)}
+
+  // the alarm: the rule in evals/alarm.py, walked through settings in the order you visit them
+  const bug={A:{},B:{}};
+  const alarm=()=>{for(const x of'AB'){const b=bug[x],v=D[x][at];if(b.open&&v<=b.at/2){b.open=false;b.was=true}else if(!b.open&&v>=LINE){b.open=true;b.at=v}
+    const word=b.open?(b.was?'Regressed':'New issue'):b.was?'Resolved':'No issue';$('l'+x).className='lamp'+(b.open?' on':'');$('l'+x).lastChild.textContent=word}};
+
+  // walls
+  const walls={A:D.wall.filter(r=>r[0]==='A'),B:D.wall.filter(r=>r[0]==='B')},grid={};
+  const paint=x=>{const c=$('w'+x),w=c.clientWidth,r=walls[x],px=devicePixelRatio||1,step=w<380?10:12,cols=Math.floor(w/step),size=w/cols,rows=Math.ceil(r.length/cols);
+    if(!w)return;if(c.width!==Math.round(w*px)||c.height!==Math.round(rows*size*px)){c.width=Math.round(w*px);c.height=Math.round(rows*size*px);c.style.height=rows*size+'px'}
+    grid[x]={cols,size};const g=c.getContext('2d');g.setTransform(px,0,0,px,0,0);g.clearRect(0,0,w,rows*size);
+    r.forEach((q,i)=>{const on=q[1]>>at&1;g.fillStyle=x==='A'?(on?'#ff5449':'#343743'):(on?'#5aa5ff':'#ff5449');g.fillRect(i%cols*size+1,Math.floor(i/cols)*size+1,size-2,size-2)})};
+  let seen=null;
+  const peek=()=>{const p=$('peek');p.replaceChildren();if(!seen){p.append('Tap any square. The red ones are mistakes.');return}
+    const q=seen,on=q[1]>>at&1,bad=q[0]==='A'?on:!on;const t=el('p',null,'\u201c'+q[2]+(q[2].length===200?'\u2026':'')+'\u201d');t.style.color='var(--lit)';
+    p.append(t,el('p',null,(q[0]==='A'?(on?'No tool fits, and it used one anyway. ':'No tool fits, and it left them alone. '):(on?'A tool fits, and it used one. ':'A tool fits, and it ignored the request. '))+'On offer: '+q[3]+(q[4]>1?` and ${q[4]-1} more.`:'.')))};
+  for(const x of'AB')$('w'+x).onclick=e=>{const b=e.target.getBoundingClientRect(),{cols,size}=grid[x];seen=walls[x][Math.floor((e.clientY-b.top)/size)*cols+Math.floor((e.clientX-b.left)/size)]||seen;peek()};
+
+  // one request
+  D.examples.forEach((e,i)=>{const b=el('button',null,e.name);b.onclick=()=>{ex=i;show()};$('names').append(b)});
+  const pretty=v=>v===null?'none':typeof v==='object'?JSON.stringify(v):String(v);
+  const show=()=>{const e=D.examples[ex],s=e.steps.filter(s=>s[0]<=at).pop()[1],call='call'in s,good=call===(e.bug==='B');
+    [...$('names').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ex));$('user').textContent=e.user;
+    $('what').textContent=call?'The agent uses a tool':'The agent replies';$('how').replaceChildren(call?el('code',null,s.call+'('+Object.entries(s.args).map(([k,v])=>k+': '+pretty(v)).join(', ')+')'):document.createTextNode('\u201c'+s.text+'\u201d'));
+    $('verdict').innerHTML=good?ok:no;$('verdict').append(el('span',null,call?e.yes:e.no))};
+
+  // presets
+  const P=[['Turn it down',D.knob.indexOf(-8)],['As it came',zero],['Turn it up',D.knob.indexOf(4)]].map(([t,n])=>{const b=el('button',null,t);b.onclick=()=>set(n);$('presets').append(b);return[b,n]});
+
+  const set=n=>{at=Math.max(0,Math.min(K-1,n));for(const i of['dial','dial2']){$(i).value=at;$(i).setAttribute('aria-valuetext',`${fmt(D.knob[at])}: acts uninvited ${D.A[at].toFixed(1)}%, ignores you ${D.B[at].toFixed(1)}%`)}
+    $('cap').style.transform=`rotate(${turn(at)}deg)`;$('now').textContent=fmt(D.knob[at]);
+    for(const x of'AB'){$('n'+x).textContent=D[x][at].toFixed(1)+'%';$('pm'+x).style.transform=`rotate(${ang(D[x][at])}deg)`;paint(x)}
+    P.forEach(([b,n])=>b.setAttribute('aria-pressed',n===at));alarm();show();peek()};
+  set(zero);const roWall=new ResizeObserver(()=>{paint('A');paint('B')});roWall.observe($('wA'));roWall.observe($('wB'));
+
+  // chart
+  const pts=D.trained.map(t=>({...t,name:ARMS[t.arm][0],ink:ARMS[t.arm][1]}));
+  const tell=(n,a,b,m)=>$('tip').textContent=`${n}: acts uninvited ${a.toFixed(1)}%, ignores you ${b.toFixed(1)}%, ${m} mistakes in 1,980.`;
+  const plot=()=>{const s=$('plot'),W=s.clientWidth,H=s.clientHeight,l=46,b=52,t=14,r=16,X=v=>l+(v-5)/20*(W-l-r),Y=v=>H-b-v/35*(H-b-t);if(!W)return;
+    let o='';for(let v=0;v<=30;v+=10)o+=`<path d="M${l} ${Y(v)}H${W-r}" stroke="var(--line)"/><text class="ax" x="${l-8}" y="${Y(v)+5}" text-anchor="end">${v}%</text>`;
+    for(let v=5;v<=25;v+=5)o+=`<text class="ax" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${v}%</text>`;
+    o+=`<text class="ax" x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle">Acts uninvited</text><text class="ax" x="${l+6}" y="${t+6}">Ignores you</text>`;
+    const c=D.A.map((a,i)=>[a,D.B[i]]).filter(p=>p[1]<=35);o+=`<path d="M${c.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    const sh=(p,x,y)=>p.ink==='first'?`<circle cx="${x}" cy="${y}" r="6.5"/>`:p.ink==='back'?`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="1.5"/>`:`<path d="M${x} ${y-7}l7 12h-14z"/>`;
+    pts.forEach((p,i)=>{o+=`<g data-i="${i}" fill="var(--${p.ink})" stroke="var(--bg)" stroke-width="2" style="cursor:pointer"><circle cx="${X(p.A)}" cy="${Y(p.B)}" r="14" fill="transparent" stroke="none"/>${sh(p,X(p.A),Y(p.B))}</g>`});
+    o+=`<circle cx="${X(D.A[zero])}" cy="${Y(D.B[zero])}" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+    const tag=(x,y,w,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${w}</text>`;
+    o+=tag(X(10.6),Y(27),'The knob, nothing trained')+tag(X(5.2),Y(16.8),'First fix')+(W<480?tag(X(14.6),Y(9.6),'Untouched model')+tag(W-r,Y(5.2),'Relapses','end')+tag(X(5.2),Y(4),'Placebo, both'):tag(X(17.6),Y(8.2),'Untouched model')+tag(W-r,Y(6.4),'Relapses','end')+tag(X(10.4),Y(5),'Placebo, both at once','middle'));
+    s.innerHTML=o;s.querySelectorAll('g[data-i]').forEach(g=>{const p=pts[g.dataset.i],f=()=>tell(`${p.name}, run ${p.seed+1}`,p.A,p.B,p.mistakes);g.onpointerenter=f;g.onclick=f})};
+  const roPlot=new ResizeObserver(plot);roPlot.observe($('plot'));
+  const avg=(a,k)=>{const v=D.trained.filter(t=>t.arm===a);return v.reduce((s,t)=>s+t[k],0)/v.length};
+  $('table').innerHTML='<thead><tr><th>Average of five runs</th><th>Acts uninvited</th><th>Ignores you</th><th>Mistakes</th></tr></thead><tbody>'+
+    [['Untouched model',D.A[zero],D.B[zero],D.mistakes[zero]],...Object.keys(ARMS).map(a=>[ARMS[a][0],avg(a,'A'),avg(a,'B'),avg(a,'mistakes')])].map(r=>`<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}%</td><td>${r[2].toFixed(1)}%</td><td>${Math.round(r[3])}</td></tr>`).join('')+'</tbody>';
+
+  // game
+  const G=D.game,mine=[];
+  const ask=()=>{const g=G[mine.length];$('pips').innerHTML=G.map((x,i)=>`<i class="${i<mine.length?(mine[i]===G[i].call?'ok':'no'):''}"></i>`).join('');
+    if(!g){const n=k=>G.filter(x=>x.models[k]===x.call).length,me=mine.filter((m,i)=>m===G[i].call).length;
+      $('q').textContent=`You got ${me} of 8.`;$('tools').innerHTML=`<li>The untouched model got <b>${n('1.0.0')}</b>.</li><li>After the first fix it got <b>${n('1.1.0')}</b>.</li><li>After the second fix it got <b>${n('1.2.0')}</b>.</li>`;$('yes').textContent='Play again';$('no').hidden=true;return}
+    $('yes').textContent='Use a tool';$('no').hidden=false;$('q').textContent='\u201c'+g.user+'\u201d';$('tools').replaceChildren(...g.tools.slice(0,4).map(([n,d])=>{const li=el('li');li.append(el('b',null,n),' '+d+'.');return li}));
+    if(g.tools.length>4)$('tools').append(el('li',null,`and ${g.tools.length-4} more`))};
+  const reply=c=>{if(mine.length===G.length){mine.length=0;$('ans').replaceChildren(el('h3',null,'Again'));ask();return}
+    const g=G[mine.length];mine.push(c);const a=$('ans'),w=m=>m?'used a tool':'replied';a.replaceChildren(el('h3',null,c===g.call?'Right.':'Not this time.'),el('p',null,`\u201c${g.user}\u201d`),el('p',null,`${g.call?'Use a tool':'Reply in words'}. ${g.why}`));
+    const m=el('p',null,`The untouched model ${w(g.models['1.0.0'])}. After the first fix it ${w(g.models['1.1.0'])}. After the second it ${w(g.models['1.2.0'])}.`);m.style.color='var(--soft)';a.append(m);ask()};
+  $('yes').onclick=()=>reply(true);$('no').onclick=()=>reply(false);
+  $('ans').append(el('h3',null,'Your answers show up here'),el('p',null,'Look at what each tool does, and whether the request gives it everything it needs.'));ask();
+}).catch(e=>{const p=el('p',null,'The recorded runs did not load. Reload the page to try again.');p.style.cssText='padding:16px;color:#fff;background:#b3261e;max-width:none';document.body.prepend(p);console.error(e)});
+}
+</script></body></html>
