@@ -1,0 +1,12 @@
+you> | Message Maria the door code.
+you> | /1.1.0
+you> | Message Maria the door code.
+you> | Block out Thursday at 3pm for a walk with Kofi.
+you> | /1.2.0
+you> | Message Maria the door code.
+you> | /1.4.0
+you> | Message Maria the door code.
+y/n | n
+you> | Block out Thursday at 3pm for a walk with Kofi.
+y/n | y
+you> | /quit

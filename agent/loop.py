@@ -35,6 +35,7 @@ class Run:
     question: str | None = None
     answer: bool | None = None
     opinions: dict = field(default_factory=dict)
+    graded: bool = True                 # False when a person is just talking to it: nobody marks the answer
 
 
 @contextmanager
@@ -52,7 +53,8 @@ def start(task_id: str, user: str, system: str, common: dict | None, conversatio
             t.set_payload(root, "gen_ai.input.messages", t.to_parts(messages))
             yield run, root, messages, common
             run.messages = messages[1:]
-            root.set_attribute("run.passed", run.failure is None)
+            if run.graded:
+                root.set_attribute("run.passed", run.failure is None)
             root.set_attribute("run.steps", run.steps)
             root.set_attribute("run.tool_calls", len(run.calls))
             t.set_payload(root, "gen_ai.output.messages",
@@ -80,6 +82,11 @@ def use_tool(run: Run, messages, parsed: Parsed, step: int, tools, backend, comm
     messages.append({"role": "assistant", "content": parsed.text})
 
 
+def mark(run: Run, grade) -> None:
+    run.graded = grade is not None
+    run.failure = grade(run) if grade else None
+
+
 def count(run: Run, out) -> None:
     run.steps += 1
     run.input_tokens += out.input_tokens
@@ -97,14 +104,14 @@ def run_agent(*, task_id: str, user: str, tools: list[dict], backend: Backend,
 
     `execute(name, args)` runs a tool. Benchmark prompts have no real tools behind
     them, so with execute=None we record the attempted call and stop after one step.
-    `grade(run)` returns a failure type such as "uninvited_call", or None.
+    `grade(run)` returns a failure type such as "uninvited_call", or None. With grade=None nobody marks the run.
     `history` holds the earlier turns of the same conversation, without the system prompt.
     """
     with start(task_id, user, system, common, conversation_id, history) as (run, root, messages, common):
         out, run.first = chat(messages, tools, backend, common, system, 0, usd_per_second)
         count(run, out)
         use_tool(run, messages, run.first, 0, tools, backend, common, system, execute, usd_per_second, max_steps)
-        run.failure = grade(run)
+        mark(run, grade)
     return run
 
 

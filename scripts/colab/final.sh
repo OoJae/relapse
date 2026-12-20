@@ -12,23 +12,7 @@ source scripts/colab/lib.sh
 source logs/dsn.env
 PRICE=0.273     # dollars an hour: an L4 uses 2.73 Colab units an hour, and 100 units cost $9.99
 SEED=4 MINUTES=6.5 OUT=results/final FRESH=results/ask
-declare -A SERVER
 
-up() {   # up PORT MODEL_DIR: up to three models share the GPU
-  /content/venvs/vllm/bin/vllm serve "$2" --served-model-name qwen3-1.7b --port "$1" --dtype bfloat16 --max-model-len 8192 \
-    --seed 0 --generation-config vllm --gpu-memory-utilization 0.28 > "/content/logs/vllm_$1.log" 2>&1 &
-  SERVER[$1]=$!
-  until curl -sf "http://127.0.0.1:$1/v1/models" > /dev/null; do
-    kill -0 "${SERVER[$1]}" 2> /dev/null || { echo "vllm on $1 died"; tail -n 30 "/content/logs/vllm_$1.log"; exit 1; }
-    sleep 2
-  done
-  echo "$(date +%T) serving $(basename "$2") on $1"
-}
-down() {
-  local before; before=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)
-  kill "${SERVER[$1]}" && wait "${SERVER[$1]}" || true
-  until (( $(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) < before - 4000 )); do sleep 1; done
-}
 run() {   # run DSN LOG COMMAND...
   local dsn=$1 log=$2; shift 2
   SENTRY_DSN=$dsn "$@" > "/content/logs/$log.log" 2>&1 || { tail -n 20 "/content/logs/$log.log"; return 1; }
@@ -55,23 +39,9 @@ people() {   # people RELEASE ARM PORT [--eager-url URL]: one request at a time,
 both() {   # wait for background jobs; stop if any failed
   local pid; for pid in "$@"; do wait "$pid" || { echo "a job failed"; exit 1; }; done
 }
-merge_all() {   # the original weights, checked by fingerprint, folded into the base model
-  training_env || { tail -n 20 /content/logs/training_env.log; return 1; }
-  local step release arm new
-  for step in "1.1.0 fix_a" "1.2.0 naive_b" "1.3.0 paired"; do
-    read -r release arm <<< "$step"
-    new=$(sha256sum "adapters/${arm}__seed$SEED/adapter_model.safetensors" | cut -c1-64)
-    [[ $new == "$(cat "results/raw/${release}__${arm}__seed$SEED.jsonl.model")" ]] || { echo "$arm: not the original weights"; return 1; }
-    echo "$release $arm seed $SEED: the original weights (${new:0:12})" >> $OUT/weights.txt
-    CUDA_VISIBLE_DEVICES="" $TRAIN -m train.merge --adapter "adapters/${arm}__seed$SEED" --out "/content/merged/$arm" \
-      > "/content/logs/merge_$arm.log" 2>&1 || { tail -n 25 "/content/logs/merge_$arm.log"; return 1; }
-    echo "$(date +%T) merged $arm"
-  done
-}
-
 mkdir -p $OUT $FRESH /content/merged
 rm -f $OUT/weights.txt
-merge_all & merging=$!
+merge_all $OUT/weights.txt "1.1.0 fix_a" "1.2.0 naive_b" "1.3.0 paired" & merging=$!
 up 8000 $BASE
 { fresh 1.0.0 base 8000; fresh 1.1.0 dial-8 8000 --call-bias=-8; fresh 1.2.0 dial+4 8000 --call-bias=4; } & knobs=$!
 both $merging

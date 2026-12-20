@@ -13,7 +13,7 @@ from contextvars import copy_context
 from threading import Lock
 
 from agent import telemetry as t
-from agent.loop import Run, chat, start, use_tool
+from agent.loop import Run, chat, mark, start, use_tool
 
 ASK = "ask_user"
 
@@ -84,5 +84,5 @@ def run_agent(*, task_id: str, user: str, tools: list[dict], cautious, eager, an
         else:
             run.reply = run.first.text
             messages.append({"role": "assistant", "content": run.reply})
-        run.failure = grade(run)
+        mark(run, grade)
     return run
