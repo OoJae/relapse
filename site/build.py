@@ -73,8 +73,8 @@ def sentry(final: Path = ROOT / "results/final") -> list[dict] | None:
                 elif e["what"] == "set_resolved":
                     periods[-1] |= {"to": since(e["at"]), "closed": e["at"][11:16]}
             bugs.append({"name": name, "rates": [round(100 * sum(f) / len(f), 1) for f in failed], "open": periods})
-        # drawn until ten minutes after the last release of this line began, or its last event
-        end = max([mine[-1][1] + 10, *(p.get("to", 0) + 4 for b in bugs for p in b["open"])])
+        # drawn until ten minutes after the last release of this line began, or nine after its last event, so the label fits
+        end = max([mine[-1][1] + 10, *(p.get("to", 0) + 9 for b in bugs for p in b["open"])])
         out.append({"title": title, "end": round(end, 2), "releases": mine, "bugs": bugs})
     return out
 

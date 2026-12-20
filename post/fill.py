@@ -100,7 +100,9 @@ def sentry() -> dict[str, str]:
             out[f"{key}_{n}"] = f"{e['at'][11:16]} UTC"
             out[f"{key}_{n}_release"] = e["release"]
             out[f"{key}_{n}_what"] = {"first_seen": "New", "set_resolved": "Resolved", "set_regression": "Regressed"}.get(e["what"], e["what"])
-    return out
+    said = (FINAL / "sentry_numbers.txt").read_text().splitlines()
+    same, differ = (sum(x.startswith(w) for x in said) for w in ("same", "DIFFERENT"))
+    return out | {"compared": str(same + differ), "differ": str(differ)}
 
 
 def main() -> None:

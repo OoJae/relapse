@@ -42,4 +42,4 @@ def test_each_opening_is_its_own_period(tmp_path):
 
 def test_a_late_close_still_fits_on_the_timeline(tmp_path):
     make(tmp_path, [event("10:46:00", "first_seen"), event("10:52:00", "set_resolved")])
-    assert build.sentry(tmp_path)[0]["end"] == 56.01
+    assert build.sentry(tmp_path)[0]["end"] == 61.01

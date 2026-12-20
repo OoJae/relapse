@@ -11,3 +11,5 @@ adapters_first_attempt/
 video/film/assets/
 video/film/renders/
 video/*.mp4
+video/film/.hyperframes/
+video/.relapse*

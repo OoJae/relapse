@@ -145,7 +145,7 @@ th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:f
 
 <section class="band glass" id="sentry" style="padding-top:0" hidden><div class="in">
   <h2>What Sentry saw</h2>
-  <p style="margin-top:10px">Two monitors watched each line of releases. An issue opens when a bug's rate goes above 15% and closes when it drops back. The red bars are when it was open. I touched none of them. Sentry reads the last 10 minutes of traces, so a bar can start or end a little after the release that caused it. Times are UTC, December 20, 2026.</p>
+  <p style="margin-top:10px">Two monitors watched each line of releases. An issue opens when a bug's rate goes above 15% and closes when it drops back. The red bars are when it was open. I touched none of them. Sentry looks at the last 10 minutes of traces and needs a few more to react, so each bar starts and ends late. Times are UTC, December 20, 2026.</p>
   <div id="saw"></div>
 </div></section>
 

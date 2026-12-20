@@ -105,11 +105,13 @@ On 240 everyday errands, the first fix looked great:
 
 Read only the first three rows and you would ship it and tell your boss. The last row says why it is faster: it stopped doing the work. An agent that ignores you is very cheap.
 
+![A Sentry dashboard by release: average time, cost, tokens written, tool calls, requests ignored and details made up. Release 1.1.0 is the lowest on the first four and by far the highest on requests ignored.](images/dashboard_cost.png)
+
 It did get better at one thing. It made up missing details on {{guessed110}} of 80 vague requests, down from {{guessed100}}. That is the trade, in one table.
 
 ### What went wrong: the same bug, back again
 
-Here is what Sentry did by itself as the releases went by. It reads the last 10 minutes of traces, so it reacts a few minutes late.
+Here is what Sentry did by itself as the releases went by. It reads the last 10 minutes of traces, so it reacts a few minutes late. The reopening, for example, landed just after 1.3.0 had started.
 
 | Release | What changed | Acts uninvited | Ignores people | What Sentry did |
 |---|---|---|---|---|
@@ -118,7 +120,7 @@ Here is what Sentry did by itself as the releases went by. It reads the last 10 
 | 1.2.0 | Trained on the second bug | {{A120}} | {{B120}} | Resolved "ignores people". The first is **Regressed** |
 | 1.3.0 | Trained on both, meant as the cure | {{A130}} | {{B130}} | Still open |
 
-TODO: check the last column against results/final/monitors.txt
+![Sentry's issue page for "Agent: acts uninvited", marked Regressed. The failure rate goes above the 15% line, drops below it, and goes above it again. The activity list reads: First seen, Resolved, Regressed.](images/issue_regressed.png)
 
 If I had watched only the first bug, I would have celebrated at 1.1.0. If I had watched only the second, I would have celebrated at 1.2.0.
 
@@ -130,9 +132,11 @@ When I put all of them on one chart, they nearly lined up. So I tried something 
 
 ![Chart of both bugs for every model. A line shows the knob, with nothing trained. Fifteen red relapses sit on it, five blue first fixes sit just below it, and no trained model is better than the untouched one on both bugs.](images/chart.png)
 
-All {{relapses_on_knob}} of the {{relapses}} models that brought the first bug back sit on that line. At the same number of tool calls they made the same number of mistakes, and {{same_decisions}} of their decisions matched the knob's. I had rented a GPU to turn a knob.
+All {{relapses_on_knob}} of the {{relapses}} models that brought the first bug back sit on that line. At the same number of tool calls they made about the same number of mistakes, and {{same_decisions}} of their decisions matched the knob's. I had rented a GPU to turn a knob.
 
 Then I ran the knob through Sentry as its own line of releases, with nothing trained. {{kA100}}, then {{kA110}}, then {{kA120}}. **Opened, Resolved, Regressed.** Sentry could not tell my training from one number, and neither could I.
+
+![A Sentry dashboard with four bar charts. The trained releases are on the left and the knob releases on the right. Both bugs rise and fall in the same pattern on both sides.](images/dashboard_two_bugs.png)
 
 One fair point for training: the *first* fix does sit below the line, so it learned something the knob cannot copy. The agent still made more mistakes overall than before I touched it: {{wrong110}} against {{wrong100}}.
 
@@ -146,7 +150,7 @@ I already had the two halves. Version 1.1.0 was too careful and 1.2.0 was too ea
 
 In the trace you see both opinions side by side, then the question, the reason for it, and the answer.
 
-TODO: screenshot of one 1.4.0 trace
+![A Sentry trace of release 1.4.0: two chat steps, then an ask_user step with the question: Should I use RentalCars 3 GetCarsAvailable? City: Los Angeles, CA.](images/asks_first.png)
 
 On the requests I had been using all along, it looked wonderful. That is exactly when to be careful, because I had found the idea by looking at those same requests. So before downloading anything new, I wrote down what would count as a pass and committed it:
 
@@ -154,7 +158,7 @@ On the requests I had been using all along, it looked wonderful. That is exactly
 2. At least twice as good as asking about random requests.
 3. A question on no more than 25% of requests.
 
-Then I ran it once on {{fresh_n}} requests neither of us had seen.
+Then I ran it once on {{fresh_n}} new requests. They are harder, so every rate starts higher.
 
 | On new requests | Untouched model | Ask first | |
 |---|---|---|---|
@@ -165,11 +169,11 @@ Then I ran it once on {{fresh_n}} requests neither of us had seen.
 
 **It failed.** Two out of three is not a pass, and I am not moving the line now that I have seen the score.
 
-I still think it is the most useful result here. Every other fix paid for one bug with the other. This one pays with your attention, about {{fresh_per}} questions for each mistake it avoids. Whether that is worth it depends on the mistake. For a text to a friend, probably not. For a payment, yes.
+I still think it is the most useful result here. Every other fix paid for one bug with the other. This one pays with your attention, about {{fresh_per}} questions for each mistake it avoids. It also pays in time and money: with two copies answering, the 240 errands took {{ms_change140}} longer and cost {{usd_change140}} more than with the original. Whether that is worth it depends on the mistake. For a text to a friend, probably not. For a payment, yes.
 
 It also assumes people answer correctly. If one answer in five is wrong, {{fresh_after}} mistakes become {{fresh_wrong20}}.
 
-And here is the part that stays with me. In the final run, **Sentry marked the first bug Resolved again at 1.4.0**, and it was right: that bug's rate really was low. Neither monitor was watching the price. Now a third one would be.
+And here is the part that stays with me. In the final run, **Sentry marked the first bug Resolved again at 1.4.0**, and it was right: that bug's rate really was low. But neither monitor was watching the price.
 
 ### Three things I would tell you
 
@@ -187,17 +191,15 @@ And here is the part that stays with me. In the final run, **Sentry marked the f
 
 ![A Sentry trace of release 1.1.0 with a single chat step. The response says: I will retrieve the stock price data for Amazon stock for the last 3 days.](images/ignored.png)
 
-**The issue, after the first fix.**
+**The whole story in one issue.** First seen, Resolved, Regressed, Resolved. I did not click anything.
 
-![Sentry's issue page for "Agent: acts uninvited", marked Resolved and Back to baseline, with the failure rate falling below the 15% line.](images/issue_resolved.png)
+![Sentry's issue page for "Agent: acts uninvited", now marked Resolved. The chart crosses the 15% line twice, and the activity list reads: First seen, Resolved, Regressed, Resolved.](images/issue_whole_story.png)
 
-**The same issue, after the second fix.**
+**The monitor behind it.**
 
-![Sentry's issue page for "Agent: acts uninvited", now marked Regressed. The failure rate goes above the 15% line, drops below it, and goes above it again. The activity list reads: First seen, Resolved, Regressed.](images/issue_regressed.png)
-TODO: monitor page with the issue's open periods
-TODO: dashboard, both lines side by side
+![Sentry's monitor page. It measures failure_rate() for invoke_agent spans with task.bug A, over 10 minutes: high above 0.15, resolved at or below 0.15.](images/monitor.png)
 
-Every number in this post comes from the saved runs, and a script checks that Sentry's numbers match them. TODO: differences found
+Every number in this post comes from the saved runs. A script also compared {{compared}} of those numbers with Sentry's own, and {{differ}} were different.
 
 ## Bonus: what the conversations showed
 
@@ -224,3 +226,5 @@ That conversation also led me to a small bug in Sentry. The Transcript tab left 
 Other people got to parts of this first. [Tool-Call Boundary Drift](https://arxiv.org/html/2607.07050v2), [AgentAbstain](https://arxiv.org/html/2607.10059) and [Tunable Tool-Call Rates](https://arxiv.org/html/2608.25198) all show that training can move when a model acts without making it wiser.
 
 I started this wanting to fix a bug for good. What I have instead is a way to catch myself when I have only moved it. I will take that.
+
+*I built this project and wrote this post with help from Claude, an AI assistant: the code, the analysis and the drafting. The numbers come from real runs, and the failed test is a real failure.*
