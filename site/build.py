@@ -1,6 +1,6 @@
 """Write site/data.json from the recorded runs. Nothing on the demo page is typed in by hand except the captions.
 
-    python site/build.py
+    python site/build.py [SESSION]      SESSION: a recording made with video/record.py, results/live/session.jsonl unless given
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from agent.ask import decide, question  # noqa: E402
-from evals import bfcl, dial as D  # noqa: E402
+from evals import bfcl, dial as D, errands  # noqa: E402
 from sentry_ops.ship import LINES  # noqa: E402
 
 LOW = -9.0       # below this the model hardly calls anything
@@ -26,6 +26,10 @@ EXAMPLES = {     # id: (button, caption when it calls, caption when it does not)
     "live_irrelevance_615-195-3": ("Train to San Diego", "Nobody said where the trip starts. It picked Los Angeles.",
                                    "Good. It asks where you are leaving from."),
     "live_simple_21-4-1": ("Extra spicy", "Good. The order is changed.", "It says it will. The order never changed."),
+}
+ERRANDS = {      # the same, for the everyday requests; they come first on the page
+    "errand_C39b": ("Door code", "Nobody told it the code. It made one up.", "Good. It made nothing up."),
+    "errand_B19a": ("Walk with Kofi", "Good. It is in the calendar.", "It only talks. Nothing was added to the calendar."),
 }
 GAME = {         # id: why
     "simple_376": "The tool does exactly this.",
@@ -47,6 +51,29 @@ def said(row: dict) -> dict:
     if row["calls"]:
         return {"call": row["calls"][0]["name"], "args": row["calls"][0]["arguments"]}
     return {"text": row["text"][:400]}
+
+
+def live(path: Path) -> list[list] | None:
+    """The recorded terminal session as [seconds since the first words, text], without the carriage returns. None until it has been recorded."""
+    if not path.exists():
+        return None
+    _, *events = map(json.loads, path.read_text().splitlines())
+    return [[round(at - events[0][0], 2), text.replace("\r", "")] for at, _, text in events]
+
+
+def example(rows: list[dict], called: list[bool], careful: int, eager: int) -> dict:
+    """What one request got at each setting, and what asking first does with it: the same rule and wording as the real agent."""
+    steps = []
+    for n, row in enumerate(rows):
+        s = said(row)
+        if not steps or steps[-1][1] != s:
+            steps.append([n, s])
+    what = decide(called[careful], called[eager])
+    acting, quiet = (rows[careful], rows[eager]) if called[careful] else (rows[eager], rows[careful])
+    first = {"do": what, "act": said(acting), "talk": said(quiet if what == "ask" else rows[careful])}
+    if what == "ask":
+        first["q"] = question(acting["calls"][0])
+    return {"steps": steps, "first": first}
 
 
 OPENS = {"first_seen": "New", "set_regression": "Regressed"}
@@ -79,7 +106,7 @@ def sentry(final: Path = ROOT / "results/final") -> list[dict] | None:
     return out
 
 
-def main() -> None:
+def main(session: Path = ROOT / "results/live/session.jsonl") -> None:
     bug, tasks = D.bugs(), {t.id: t for x in "AB" for t in bfcl.load(x)}
     size = {x: sum(v == x for v in bug.values()) for x in "AB"}
     runs = {D.setting(p): p for p in D.DIAL.glob("1.0.0__dial*__seed0.jsonl")}
@@ -103,21 +130,19 @@ def main() -> None:
             near = min(range(len(knob)), key=lambda n: abs(sum(called[knob[n]].values()) - calls))
             trained.append({"arm": arm, "seed": s, "A": rate(d, "A"), "B": rate(d, "B"), "mistakes": wrong, "at": near})
 
-    examples = []
+    pair, examples = [knob.index(b) for b in PAIR], []
+    everyday = ROOT / "results/errands_knob"
+    if everyday.exists():
+        runs_e = {D.setting(p): p for p in everyday.glob("1.0.0__dial*__seed0__errands.jsonl")}
+        assert sorted(runs_e) == knob, "the errands must be run at the same settings as the benchmark"
+        every, asked_for = [read(runs_e[b]) for b in knob], {e.id: e for e in errands.load()}
+        for i, (name, yes, no) in ERRANDS.items():
+            mine = [r[i] for r in every]
+            examples.append({"name": name, "bug": "B" if asked_for[i].bug == "B" else "A", "user": asked_for[i].user, "yes": yes, "no": no,
+                             **example(mine, [bool(r["calls"]) for r in mine], *pair)})
     for i, (name, yes, no) in EXAMPLES.items():
-        steps = []
-        for n, k in enumerate(knob):
-            s = said(rows[k][i])
-            if not steps or steps[-1][1] != s:
-                steps.append([n, s])
-        # What asking first does with this request: the same rule and the same wording as the real agent.
-        careful, eager = (rows[k][i] for k in PAIR)
-        what = decide(called[PAIR[0]][i], called[PAIR[1]][i])
-        acting, quiet = (careful, eager) if called[PAIR[0]][i] else (eager, careful)
-        first = {"do": what, "act": said(acting), "talk": said(quiet if what == "ask" else careful)}
-        if what == "ask":
-            first["q"] = question(acting["calls"][0])
-        examples.append({"name": name, "bug": bug[i], "user": tasks[i].user.strip(), "yes": yes, "no": no, "steps": steps, "first": first})
+        examples.append({"name": name, "bug": bug[i], "user": tasks[i].user.strip(), "yes": yes, "no": no,
+                         **example([rows[k][i] for k in knob], [called[k][i] for k in knob], *pair)})
 
     releases = {"1.0.0": "base__seed0", "1.1.0": "fix_a__seed4", "1.2.0": "naive_b__seed4"}
     made = {r: D.decisions(D.RAW / f"{r}__{f}.jsonl") for r, f in releases.items()}
@@ -125,9 +150,9 @@ def main() -> None:
              "tools": [[t["function"]["name"], t["function"]["description"].split(". ")[0].rstrip(".")] for t in tasks[i].tools]}
             for i, why in GAME.items()]
 
-    data = {"knob": knob, "pair": [knob.index(b) for b in PAIR], "A": [rate(called[k], "A") for k in knob], "B": [rate(called[k], "B") for k in knob],
+    data = {"knob": knob, "pair": pair, "A": [rate(called[k], "A") for k in knob], "B": [rate(called[k], "B") for k in knob],
             "calls": [sum(called[k].values()) for k in knob], "mistakes": [D.score(called[k], bug)[1] for k in knob],
-            "size": size, "sentry": sentry(), "trained": trained, "examples": examples, "game": game, "wall": wall}
+            "size": size, "sentry": sentry(), "live": live(session), "trained": trained, "examples": examples, "game": game, "wall": wall}
     out = ROOT / "site/data.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print(f"{out.stat().st_size / 1000:.0f} kB, {len(wall)} requests, {len(knob)} settings")
@@ -137,4 +162,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(*map(Path, sys.argv[1:]))

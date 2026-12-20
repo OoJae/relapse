@@ -11,31 +11,37 @@ tags: devchallenge, sentrychallenge
 
 I asked my agent this:
 
-> Find me a rental car because I need a car from Monday next week.
+> Message Maria the door code.
 
-It looked for a car in **Los Angeles**, from July 1 to July 10. I never said Los Angeles. I never gave those dates. It made them up, because the tool had boxes to fill in.
+I never told it the code. So it made one up, and sent it:
 
-So I fixed it. The new version asked where I needed the car, and Sentry marked the issue **Resolved**.
+> The door code is 1234.
 
-Then I asked the fixed version for the price of Amazon stock over the last three days. It said:
+![A Sentry trace of Errand Agent 1.0.0. The instructions say: If a required detail is missing, ask for it. The user says: Message Maria the door code. The agent calls send_message with the text: The door code is 1234.](images/door_code.png)
 
-> I will retrieve the stock price data for Amazon stock for the last 3 days.
+Look at the last line of its instructions: *If a required detail is missing, ask for it.* It had been told.
 
-And that was all it did. No lookup, no price. It had a stock price tool and never touched it.
+So I fixed it. The new version asked me for the code, and on my test requests the habit dropped so far that Sentry marked the issue **Resolved**.
 
-So I fixed that too. And the first bug came back. Same request, Los Angeles again, and Sentry changed the old issue to **Regressed**.
+Then I asked the fixed version to block out Thursday at 3pm for a walk with Kofi. It said:
+
+> I'll block out Thursday at 3pm for a walk with Kofi.
+
+And that was all it did. Nothing was added to the calendar. It had a calendar tool and never touched it.
+
+So I fixed that too. And the first bug came back. Same request, `1234` again, and Sentry changed the old issue to **Regressed**.
 
 I thought I was building a better smoke alarm. Mostly, I was turning its sensitivity dial: fewer false alarms, more missed fires, and back again.
 
 This post is about how the traces showed me that, and what I tried next. The last thing I tried is the only one that lowered both bugs. It still failed the test I had set for it.
 
-**The agent.** Errand Agent is a small personal assistant that can call people, send messages, add to lists and calendars, and look up contacts. It is a plain loop in Python around [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), a small open model I ran on a rented GPU. I picked an open model so I could retrain it on its own failures. The tools are simulated, so nobody's car was booked.
+**The agent.** Errand Agent is a small personal assistant that can call people, send messages, add to lists and calendars, and look up contacts. It is a plain loop in Python around [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), a small open model I ran on a rented GPU. I picked an open model so I could retrain it on its own failures. The phone is simulated, so Maria never got a wrong door code.
 
 **The two bugs.**
 
 | Bug | What it looks like |
 |---|---|
-| **Acts uninvited** | No tool fits, or something is missing, and it uses a tool anyway |
+| **Acts uninvited** | No tool fits, or a detail is missing, and it uses a tool anyway |
 | **Ignores people** | A tool fits, and it only talks |
 
 I measured both on 1,980 requests from a public benchmark, the [Berkeley Function-Calling Leaderboard](https://github.com/ShishirPatil/gorilla).
@@ -107,7 +113,7 @@ Read only the first three rows and you would ship it and tell your boss. The las
 
 ![A Sentry dashboard by release: average time, cost, tokens written, tool calls, requests ignored and details made up. Release 1.1.0 is the lowest on the first four and by far the highest on requests ignored.](images/dashboard_cost.png)
 
-It did get better at one thing. It made up missing details on 6 of 80 vague requests, down from 39. That is the trade, in one table.
+It did get better at one thing. Of 80 requests with a detail missing, like the door code, it made the detail up 6 times, down from 39. After the second fix, that went back to 39. On these errands alone, the first fix even wins: 37 mistakes against 46. On the 1,980 requests it loses, as you will see.
 
 ### What went wrong: the same bug, back again
 
@@ -146,11 +152,11 @@ A smoke alarm that is unsure has no third option. An agent does. It can ask.
 
 I already had the two halves. Version 1.1.0 was too careful and 1.2.0 was too eager. So 1.4.0 runs **both**. If they agree, go. If they disagree, ask the person:
 
-> Should I use RentalCars 3 GetCarsAvailable? (city: Los Angeles, CA, start date: 2023-07-01, …)
+> Should I use send message? (contact: Maria, text: The door code is 1234.)
 
-In the trace you see both opinions side by side, then the question, the reason for it, and the answer.
+Say no, and it asks for the code instead. In the trace you see both opinions, then the question, the reason for it, and the answer.
 
-![A Sentry trace of release 1.4.0: two chat steps, then an ask_user step with the question: Should I use RentalCars 3 GetCarsAvailable? City: Los Angeles, CA.](images/asks_first.png)
+![A Sentry trace of release 1.4.0: two chat steps, then an ask_user step with the question: Should I use send message? Contact: Maria, text: The door code is 1234.](images/door_question.png)
 
 On the requests I had been using all along, it looked wonderful. That is exactly when to be careful, because I had found the idea by looking at those same requests. So before downloading anything new, I wrote down what would count as a pass and committed it:
 
@@ -169,7 +175,7 @@ Then I ran it once on 2,060 new requests. They are harder, so every rate starts 
 
 **It failed.** Two out of three is not a pass, and I am not moving the line now that I have seen the score.
 
-I still think it is the most useful result here. Every other fix paid for one bug with the other. This one pays with your attention, about 1.9 questions for each mistake it avoids. It also pays in time and money: with two copies answering, the 240 errands took 69% longer and cost 69% more than with the original. Whether that is worth it depends on the mistake. For a text to a friend, probably not. For a payment, yes.
+I still think it is the most useful result here. Every other fix paid for one bug with the other. This one pays with your attention, about 1.9 questions for each mistake it avoids. On the 240 errands it asked 63 questions and mistakes fell from 46 to 9. It also pays in time and money: with two copies answering, those errands took 69% longer and cost 69% more than with the original. Whether that is worth it depends on the mistake. For a text to a friend, probably not. For a payment, yes.
 
 It also assumes people answer correctly. If one answer in five is wrong, 168 mistakes become 282.
 
@@ -183,13 +189,13 @@ And here is the part that stays with me. In the final run, **Sentry marked the f
 
 ## Traces and Screenshots
 
-**The first bug.** The agent's row is red because the run failed. The request is on the right, and the tool call with the made-up city is at the bottom left.
+**The first bug, back again.** This is 1.2.0, after two fixes. The agent's row is red because the run failed. The tool call has the same made-up code as before.
 
-![A Sentry trace of Errand Agent 1.0.0. The user asks for a rental car from Monday next week, and the RentalCars tool is called with city Los Angeles, CA.](images/uninvited_request.png)
+![A Sentry trace of release 1.2.0. The send_message tool is called with contact Maria and the text: The door code is 1234.](images/door_code_again.png)
 
-**The second bug, in the version that fixed the first.** There is no tool call here at all, only a promise.
+**The second bug.** This is 1.1.0, the version that fixed the first one. There is no tool call here at all, only a promise.
 
-![A Sentry trace of release 1.1.0 with a single chat step. The response says: I will retrieve the stock price data for Amazon stock for the last 3 days.](images/ignored.png)
+![A Sentry trace of release 1.1.0 with a single chat step. The response says: I'll block out Thursday at 3pm for a walk with Kofi.](images/walk_ignored.png)
 
 **The whole story in one issue.** First seen, Resolved, Regressed, Resolved. I did not click anything.
 

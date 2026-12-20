@@ -27,71 +27,71 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
 #end{display:flex;flex-direction:column;justify-content:center;padding:0 110px;gap:34px}
 #end h1{font-size:104px;line-height:1.06;font-weight:600;max-width:1500px}
 #end p{font-size:44px;color:var(--dim);max-width:1500px}
-.term{position:absolute;left:110px;top:120px;width:1700px;height:728px;border-radius:14px;background:#15161c;padding:44px 54px;font:500 31px/1.5 "JetBrains Mono",monospace;white-space:pre;color:#dfe1e8}
-.term b{color:var(--ink)}.term u{text-decoration:none;color:var(--dim)}.term em{font-style:normal;color:var(--red)}
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="133" data-width="1920" data-height="1080">
+<div id="root" data-composition-id="main" data-start="0" data-duration="144" data-width="1920" data-height="1080">
   <div class="ground"></div>
 
-  <!-- 1. the bug, on one request -->
-  <div id="s1" class="clip full" data-start="0" data-duration="9" data-track-index="0"><img id="s1-ask" src="assets/car.png" style="clip-path:inset(0 58.5% 0 0)" alt=""/><img id="s1-do" src="assets/car.png" style="clip-path:inset(0 0 0 41.5%)" alt=""/></div>
-  <p id="c1a" class="clip cap" data-start="0" data-duration="3" data-track-index="1"><span>I asked my agent for a rental car.</span></p>
-  <p id="c1b" class="clip cap" data-start="3" data-duration="6" data-track-index="1"><span>It picked <em>Los Angeles</em>. I never said Los Angeles.</span></p>
+  <!-- 1. the bug, live -->
+  <div id="s1" class="full"><video id="s1-v" class="clip" src="assets/live_1.mp4" data-start="0" data-duration="10" data-track-index="3" muted playsinline></video></div>
+  <p id="c1a" class="clip cap" data-start="0" data-duration="3.6" data-track-index="1"><span>I asked my agent to message Maria the door code.</span></p>
+  <p id="c1b" class="clip cap" data-start="3.6" data-duration="6.4" data-track-index="1"><span>I never told it the code. It made one up: <em>1234</em>.</span></p>
 
   <!-- 2. the trace -->
-  <div id="s2" class="clip win" data-start="9" data-duration="13" data-track-index="0"><div class="frame"><div class="k"><img id="s2-a" src="assets/uninvited_request.png" alt=""/><div id="g2a" class="ring" style="left:30px;top:212px;width:742px;height:40px"></div><div id="g2b" class="ring" style="left:30px;top:297px;width:742px;height:42px"></div><img id="s2-b" src="assets/uninvited_call.png" alt=""/></div></div></div>
-  <p id="r2" class="clip rel" data-start="9" data-duration="13" data-track-index="2"><b>Sentry</b>, the trace of that request</p>
-  <p id="c2a" class="clip cap" data-start="9" data-duration="6.5" data-track-index="1"><span>Nothing crashed. So I grade every run, and a wrong one shows up as an <em>error</em>.</span></p>
-  <p id="c2b" class="clip cap" data-start="15.5" data-duration="6.5" data-track-index="1"><span>The tool call shows what it made up: a city, and dates nobody gave.</span></p>
+  <div id="s2" class="clip win" data-start="10" data-duration="16" data-track-index="0"><div class="frame"><div class="k"><img id="s2-a" src="assets/door_request.png" alt=""/><div id="g2a" class="ring" style="left:30px;top:206px;width:742px;height:42px"></div><div id="g2b" class="ring" style="left:800px;top:452px;width:732px;height:90px"></div><div id="g2c" class="ring" style="left:30px;top:118px;width:742px;height:44px"></div></div></div></div>
+  <p id="r2" class="clip rel" data-start="10" data-duration="16" data-track-index="2"><b>Sentry</b>, the trace of a run like that one</p>
+  <p id="c2a" class="clip cap" data-start="10" data-duration="5" data-track-index="1"><span>Nothing crashed. But the trace shows the code it made up.</span></p>
+  <p id="c2b" class="clip cap" data-start="15" data-duration="5" data-track-index="1"><span>And its instructions say to <b>ask</b> when a detail is missing.</span></p>
+  <p id="c2c" class="clip cap" data-start="20" data-duration="6" data-track-index="1"><span>So I grade every run, and a wrong one shows up as an <em>error</em>.</span></p>
 
   <!-- 3. New, then Resolved -->
-  <div id="s3" class="clip win" data-start="22" data-duration="12.5" data-track-index="0"><div class="frame"><div class="k"><img id="s3-a" src="assets/issue_new.png" alt=""/><div id="g3a" class="ring" style="left:8px;top:78px;width:52px;height:32px"></div><img id="s3-b" src="assets/issue_resolved.png" alt=""/><div id="g3b" class="ring ok" style="left:8px;top:78px;width:88px;height:32px"></div></div></div></div>
-  <p id="r3a" class="clip rel" data-start="22" data-duration="5.5" data-track-index="2"><b>1.0.0</b>, the model as it came</p>
-  <p id="r3b" class="clip rel" data-start="27.5" data-duration="7" data-track-index="2"><b>1.1.0</b>, trained on that bug</p>
-  <p id="c3a" class="clip cap" data-start="22" data-duration="5.5" data-track-index="1"><span>When too many runs are wrong, a Sentry monitor opens an issue.</span></p>
-  <p id="c3b" class="clip cap" data-start="27.5" data-duration="7" data-track-index="1"><span>I trained the model on its mistakes. Sentry marked the issue <b>Resolved</b>.</span></p>
+  <div id="s3" class="clip win" data-start="26" data-duration="12.5" data-track-index="0"><div class="frame"><div class="k"><img id="s3-a" src="assets/issue_new.png" alt=""/><div id="g3a" class="ring" style="left:8px;top:78px;width:52px;height:32px"></div><img id="s3-b" src="assets/issue_resolved.png" alt=""/><div id="g3b" class="ring ok" style="left:8px;top:78px;width:88px;height:32px"></div></div></div></div>
+  <p id="r3a" class="clip rel" data-start="26" data-duration="5.5" data-track-index="2"><b>1.0.0</b>, the model as it came</p>
+  <p id="r3b" class="clip rel" data-start="31.5" data-duration="7" data-track-index="2"><b>1.1.0</b>, trained on that bug</p>
+  <p id="c3a" class="clip cap" data-start="26" data-duration="5.5" data-track-index="1"><span>When too many runs are wrong, a Sentry monitor opens an issue.</span></p>
+  <p id="c3b" class="clip cap" data-start="31.5" data-duration="7" data-track-index="1"><span>I trained the model on its mistakes. Sentry marked the issue <b>Resolved</b>.</span></p>
 
   <!-- 4. the opposite bug -->
-  <div id="s4" class="clip win" data-start="34.5" data-duration="11.5" data-track-index="0"><div class="frame"><div class="k"><img id="s4-a" src="assets/ignored.png" alt=""/><div id="g4a" class="ring" style="left:800px;top:506px;width:732px;height:48px"></div><div id="g4b" class="ring no" style="left:33px;top:304px;width:737px;height:60px"><b>No tool call here</b></div></div></div></div>
-  <p id="r4" class="clip rel" data-start="34.5" data-duration="11.5" data-track-index="2"><b>1.1.0</b>, trained on that bug</p>
-  <p id="c4a" class="clip cap" data-start="34.5" data-duration="4.5" data-track-index="1"><span>Then I asked the fixed version for a stock price.</span></p>
-  <p id="c4b" class="clip cap" data-start="39" data-duration="7" data-track-index="1"><span>It said it would look it up. It never did. There is <em>no tool call</em> in the trace.</span></p>
+  <div id="s4" class="clip win" data-start="38.5" data-duration="11.5" data-track-index="0"><div class="frame"><div class="k"><img id="s4-a" src="assets/walk.png" alt=""/><div id="g4a" class="ring" style="left:800px;top:540px;width:732px;height:46px"></div><div id="g4b" class="ring no" style="left:33px;top:304px;width:737px;height:60px"><b>No tool call here</b></div></div></div></div>
+  <p id="r4" class="clip rel" data-start="38.5" data-duration="11.5" data-track-index="2"><b>1.1.0</b>, trained on that bug</p>
+  <p id="c4a" class="clip cap" data-start="38.5" data-duration="4.5" data-track-index="1"><span>Then I asked the fixed version to plan a walk with Kofi.</span></p>
+  <p id="c4b" class="clip cap" data-start="43" data-duration="7" data-track-index="1"><span>It said it would. It never did. There is <em>no tool call</em> in the trace.</span></p>
 
   <!-- 5. Regressed -->
-  <div id="s5" class="clip win" data-start="46" data-duration="14" data-track-index="0"><div class="frame"><div class="k"><img id="s5-a" src="assets/issue_regressed.png" alt=""/><div id="g5a" class="ring" style="left:8px;top:78px;width:102px;height:32px"></div><div id="g5b" class="ring" style="left:1228px;top:442px;width:328px;height:124px"></div><img id="s5-b" src="assets/uninvited_again.png" alt=""/></div></div></div>
-  <p id="r5" class="clip rel" data-start="46" data-duration="14" data-track-index="2"><b>1.2.0</b>, trained on the second bug</p>
-  <p id="c5a" class="clip cap" data-start="46" data-duration="7.5" data-track-index="1"><span>So I fixed that too. And Sentry changed the first issue to <em>Regressed</em>.</span></p>
-  <p id="c5b" class="clip cap" data-start="53.5" data-duration="6.5" data-track-index="1"><span>Same request. <em>Los Angeles</em> again.</span></p>
+  <div id="s5" class="clip win" data-start="50" data-duration="14" data-track-index="0"><div class="frame"><div class="k"><img id="s5-a" src="assets/issue_regressed.png" alt=""/><div id="g5a" class="ring" style="left:8px;top:78px;width:102px;height:32px"></div><div id="g5b" class="ring" style="left:1228px;top:442px;width:328px;height:124px"></div><img id="s5-b" src="assets/door_again.png" alt=""/></div></div></div>
+  <p id="r5" class="clip rel" data-start="50" data-duration="14" data-track-index="2"><b>1.2.0</b>, trained on the second bug</p>
+  <p id="c5a" class="clip cap" data-start="50" data-duration="7.5" data-track-index="1"><span>So I fixed that too. And Sentry changed the first issue to <em>Regressed</em>.</span></p>
+  <p id="c5b" class="clip cap" data-start="57.5" data-duration="6.5" data-track-index="1"><span>Same request. <em>1234</em> again.</span></p>
 
   <!-- 6. the whole history -->
-  <div id="s6" class="clip full" data-start="60" data-duration="11" data-track-index="0"><img id="s6-a" src="assets/strip.png" alt=""/></div>
-  <p id="c6" class="clip cap" data-start="60" data-duration="11" data-track-index="1"><span>Sentry opened and closed these by itself. I fixed one bug by causing the other, and back.</span></p>
+  <div id="s6" class="clip full" data-start="64" data-duration="11" data-track-index="0"><img id="s6-a" src="assets/strip.png" alt=""/></div>
+  <p id="c6" class="clip cap" data-start="64" data-duration="11" data-track-index="1"><span>Sentry opened and closed these by itself. I fixed one bug by causing the other, and back.</span></p>
 
   <!-- 7. the knob -->
-  <div id="s7" class="full"><div id="s7-in" class="full"><video id="s7-v" class="clip" src="assets/knob.mp4" data-start="71" data-duration="17" data-track-index="3" muted playsinline></video></div></div>
-  <p id="c7a" class="clip cap" data-start="71" data-duration="7" data-track-index="1"><span>Then I took the original model, trained nothing, and turned <b>one number</b> down.</span></p>
-  <p id="c7b" class="clip cap" data-start="78" data-duration="10" data-track-index="1"><span>And up. One bug falls, the other rises. My training had mostly been turning this knob.</span></p>
+  <div id="s7" class="full"><div id="s7-in" class="full"><video id="s7-v" class="clip" src="assets/knob.mp4" data-start="75" data-duration="17" data-track-index="3" muted playsinline></video></div></div>
+  <p id="c7a" class="clip cap" data-start="75" data-duration="7" data-track-index="1"><span>Then I took the original model, trained nothing, and turned <b>one number</b> down.</span></p>
+  <p id="c7b" class="clip cap" data-start="82" data-duration="10" data-track-index="1"><span>And up. One bug falls, the other rises. My training had mostly been turning this knob.</span></p>
 
   <!-- 8. thirty models -->
-  <div id="s8" class="clip full" data-start="88" data-duration="10" data-track-index="0"><img id="s8-a" src="assets/chart.png" alt=""/><div id="g8" class="ring no" style="left:150px;top:700px;width:950px;height:78px"><b>Better on both bugs would be in here</b></div></div>
-  <p id="c8" class="clip cap" data-start="88" data-duration="10" data-track-index="1"><span>I trained it 30 times. None beat the original on both bugs.</span></p>
+  <div id="s8" class="clip full" data-start="92" data-duration="10" data-track-index="0"><img id="s8-a" src="assets/chart.png" alt=""/><div id="g8" class="ring no" style="left:150px;top:700px;width:950px;height:78px"><b>Better on both bugs would be in here</b></div></div>
+  <p id="c8" class="clip cap" data-start="92" data-duration="10" data-track-index="1"><span>I trained it 30 times. None beat the original on both bugs.</span></p>
 
-  <!-- 9. ask -->
-  <div id="s9" class="full"><video id="s9-v" class="clip" src="assets/question.mp4" data-start="98" data-duration="8" data-track-index="3" muted playsinline></video></div>
-  <p id="c9a" class="clip cap" data-start="98" data-duration="8" data-track-index="1"><span>So now a careful copy and an eager copy both answer. If they disagree, <i>it asks you</i>.</span></p>
-  <div id="s10" class="clip win" data-start="106" data-duration="7" data-track-index="0"><div class="frame"><div class="k"><img id="s10-a" src="assets/ask_trace.png" alt=""/><div id="g10a" class="ring q" style="left:56px;top:252px;width:716px;height:74px"></div><div id="g10b" class="ring q" style="left:30px;top:330px;width:742px;height:44px"></div><div id="g10c" class="ring q" style="left:800px;top:522px;width:732px;height:42px"></div></div></div></div>
-  <p id="r10" class="clip rel" data-start="106" data-duration="7" data-track-index="2"><b>1.4.0</b>, asks first</p>
-  <p id="c10" class="clip cap" data-start="106" data-duration="7" data-track-index="1"><span>The trace keeps both opinions, the question, and the answer.</span></p>
+  <!-- 9. ask, live -->
+  <div id="s9" class="full"><video id="s9-v" class="clip" src="assets/live_4.mp4" data-start="102" data-duration="15" data-track-index="3" muted playsinline></video></div>
+  <p id="c9a" class="clip cap" data-start="102" data-duration="7" data-track-index="1"><span>So now a careful copy and an eager copy both answer. If they disagree, <i>it asks you</i>.</span></p>
+  <p id="c9b" class="clip cap" data-start="109" data-duration="8" data-track-index="1"><span>Say no, and no made-up code goes out. Say yes, and it does the job.</span></p>
+  <div id="s10" class="clip win" data-start="117" data-duration="7" data-track-index="0"><div class="frame"><div class="k"><img id="s10-a" src="assets/door_question.png" alt=""/><div id="g10a" class="ring q" style="left:56px;top:246px;width:716px;height:78px"></div><div id="g10b" class="ring q" style="left:30px;top:330px;width:742px;height:44px"></div><img id="s10-b" src="assets/door_answer.png" alt=""/><div id="g10c" class="ring q" style="left:800px;top:522px;width:732px;height:40px"></div></div></div></div>
+  <p id="r10" class="clip rel" data-start="117" data-duration="7" data-track-index="2"><b>1.4.0</b>, asks first</p>
+  <p id="c10" class="clip cap" data-start="117" data-duration="7" data-track-index="1"><span>The trace keeps both opinions, the question, and the answer.</span></p>
 
   <!-- 10. the price -->
-  <div id="s11" class="full"><div id="s11-in" class="full"><video id="s11-v" class="clip" src="assets/ask.mp4" data-start="113" data-duration="12" data-track-index="3" muted playsinline></video></div></div>
-  <p id="c11a" class="clip cap" data-start="113" data-duration="5" data-track-index="1"><span>Both bugs drop. The price is <i>questions</i>.</span></p>
-  <p id="c11b" class="clip cap" data-start="118" data-duration="7" data-track-index="1"><span>On new requests it asked 27.6% of the time. My limit was 25%. <i>It failed my own test.</i></span></p>
+  <div id="s11" class="full"><div id="s11-in" class="full"><video id="s11-v" class="clip" src="assets/ask.mp4" data-start="124" data-duration="12" data-track-index="3" muted playsinline></video></div></div>
+  <p id="c11a" class="clip cap" data-start="124" data-duration="5" data-track-index="1"><span>Both bugs drop. The price is <i>questions</i>.</span></p>
+  <p id="c11b" class="clip cap" data-start="129" data-duration="7" data-track-index="1"><span>On new requests it asked 27.6% of the time. My limit was 25%. <i>It failed my own test.</i></span></p>
 
   <!-- 11. the end -->
-  <div id="end" class="clip full" data-start="125" data-duration="8" data-track-index="0"><h1 id="end-h">Did you fix the bug, or move it?</h1><p id="end-p">Play with the knob, read the traces, and check your own agent. Links are in the post.</p></div>
+  <div id="end" class="clip full" data-start="136" data-duration="8" data-track-index="0"><h1 id="end-h">Did you fix the bug, or move it?</h1><p id="end-p">Play with the knob, read the traces, and check your own agent. Links are in the post.</p></div>
 </div>
 <script>
 const tl=gsap.timeline({paused:true});
@@ -101,19 +101,18 @@ for(const c of document.querySelectorAll('.cap')){const at=+c.dataset.start,len=
   tl.to(s,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power3.in'},at+len-.18)}
 const push=(id,at,scale,origin)=>tl.fromTo(id,{scale:1,transformOrigin:origin},{scale,transformOrigin:origin,duration:.6,ease:'power2.inOut'},at);
 const swap=(id,at)=>tl.fromTo(id,{opacity:0},{opacity:1,duration:.12,ease:'none'},at);
-tl.fromTo('#s1-do',{opacity:0,x:60},{opacity:1,x:0,duration:.45,ease:'expo.out'},2.9);
-tl.fromTo('#s2 .frame',{y:60,opacity:0},{y:0,opacity:1,duration:.5,ease:'expo.out'},9);
-swap('#s2-b',15.5);push('#s2-b',16.1,1.55,'100% 100%');
-swap('#s3-b',27.5);
+const rise=(id,at)=>tl.fromTo(id+' .frame',{y:60,opacity:0},{y:0,opacity:1,duration:.5,ease:'expo.out'},at);
 const mark=(id,at,until)=>{tl.fromTo(id,{opacity:0,scale:1.12},{opacity:1,scale:1,duration:.28,ease:'expo.out'},at);if(until)tl.to(id,{opacity:0,duration:.12},until)};
-mark('#g2a',11.4,13.4);mark('#g2b',13.6);mark('#g3a',24.4);mark('#g3b',29.6);mark('#g4a',36.6,39.4);mark('#g4b',41.2);mark('#g5a',47.6);mark('#g5b',50.2);mark('#g8',91.2);mark('#g10a',107.6,109.4);mark('#g10b',109.5,111.2);mark('#g10c',111.3);
-swap('#s5-b',53.5);push('#s5-b',54.1,1.55,'100% 100%');
-tl.fromTo('#s6-a',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:5.5,ease:'none'},60.4);
+rise('#s2',10);mark('#g2a',12,15);mark('#g2b',16.2,20);mark('#g2c',21.2);
+swap('#s3-b',31.5);mark('#g3a',28.4);mark('#g3b',33.6);
+mark('#g4a',40.6,43.4);mark('#g4b',45.2);
+mark('#g5a',51.6);mark('#g5b',54.2);swap('#s5-b',57.5);push('#s5-b',58.1,1.55,'100% 90%');
+tl.fromTo('#s6-a',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:5.5,ease:'none'},64.4);
 gsap.set('#s7-in',{y:-70});gsap.set('#s11-in',{y:-115});
-tl.fromTo('#s8-a',{opacity:0},{opacity:1,duration:.25,ease:'none'},88);
-tl.fromTo('#s10 .frame',{y:60,opacity:0},{y:0,opacity:1,duration:.5,ease:'expo.out'},106);
-tl.fromTo('#end-h',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.7,ease:'power2.inOut'},125.2);
-tl.fromTo('#end-p',{opacity:0},{opacity:1,duration:.3,ease:'power2.out'},126.2);
+tl.fromTo('#s8-a',{opacity:0},{opacity:1,duration:.25,ease:'none'},92);mark('#g8',95.2);
+rise('#s10',117);mark('#g10a',118.2,120);mark('#g10b',120.1,121.8);swap('#s10-b',121.9);mark('#g10c',122.1);
+tl.fromTo('#end-h',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.7,ease:'power2.inOut'},136.2);
+tl.fromTo('#end-p',{opacity:0},{opacity:1,duration:.3,ease:'power2.out'},137.2);
 window.__timelines=window.__timelines||{};window.__timelines['main']=tl;
 </script>
 </body>

@@ -56,6 +56,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .yn{margin-top:14px}.yn button{border-color:#17181c}.yn button[aria-pressed=true]{background:#17181c;color:var(--lit)}
 @media(prefers-reduced-motion:reduce){.led i,.sw i::after{transition:none}}
 
+/* the recorded terminal session */
+#term{height:min(560px,70vh);overflow:auto;margin:20px 0 14px;padding:22px clamp(14px,2.4vw,28px);border-radius:14px;background:#15161c;border:1px solid #2a2c35;font:500 15px/1.55 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#dfe1e8;scrollbar-color:#4a4d58 transparent}
+#term .c1{color:#fff;font-weight:700}#term .c2{color:var(--dim)}#term .c31{color:var(--red)}#term .c32{color:#7ee0a3;font-weight:700}#term .c33{color:var(--amber)}
+#term .cur::after{content:"";display:inline-block;width:.58em;height:1.1em;vertical-align:-.2em;background:var(--lit)}
+
 /* what Sentry saw: one row per bug, a red bar while Sentry had its issue open */
 #saw{display:grid;gap:34px;margin-top:24px}.tl{display:grid;margin-top:8px;grid-template-columns:124px minmax(0,1fr)}.tl>div{position:relative}
 .tl .rs{height:30px}.tl .rw{height:88px}.tl>.nm{position:sticky;left:0;z-index:1;background:var(--glass);font-weight:500;padding-top:8px;line-height:1.25}
@@ -130,6 +135,13 @@ th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:f
     <div class="say" id="user"></div>
     <div class="do" aria-live="polite"><div class="eng" id="what"></div><div id="how"></div><div class="row yn" id="yn" hidden><button>Yes</button><button>No</button></div><div class="mark" id="verdict"></div></div>
   </div>
+</div></section>
+
+<section class="band glass" id="live" style="padding-top:0" hidden><div class="in">
+  <h2>The agent, running</h2>
+  <p style="margin-top:10px">A recorded terminal session with the real model on a rented GPU. The typing is scripted. The answers, and how long they take, are the agent's own. The phone behind it is pretend, so nobody got a wrong door code.</p>
+  <div id="term" tabindex="0" role="region" aria-label="Recorded terminal session"></div>
+  <div class="row"><button id="play">Play it from the start</button></div>
 </div></section>
 
 <section class="band glass" style="padding-top:0"><div class="in">
@@ -279,6 +291,16 @@ fetch('data.json').then(r=>r.json()).then(D=>{
   set(zero);const roWall=new ResizeObserver(()=>{paint('A');paint('B')});roWall.observe($('wA'));roWall.observe($('wB'));
 
   // what Sentry saw, read back from Sentry after the run
+  // the recording: everything printed up to second t. Colours come from the terminal's own codes.
+  if(D.live){$('live').hidden=false;const L=D.live,end=L[L.length-1][0],box=$('term');let run=0;
+    const seek=(t,from=0)=>{const text=L.filter(e=>e[0]>=from&&e[0]<=t).map(e=>e[1]).join('');let cls='';
+      box.replaceChildren(...text.split(/(\x1b\[\d+m)/).flatMap(s=>{const m=/^\x1b\[(\d+)m$/.exec(s);if(m){cls=m[1]==='0'?'':'c'+m[1];return[]}return s?[el('span',cls,s)]:[]}));
+      if(t<end)box.append(el('span','cur'));box.scrollTop=t>=end&&!run?0:box.scrollHeight};
+    const stop=()=>{cancelAnimationFrame(run);run=0;$('play').textContent='Play it from the start'};
+    $('play').onclick=()=>{if(run){stop();return}$('play').textContent='Stop';const t0=performance.now();let n=-1;
+      const tick=()=>{const t=(performance.now()-t0)/1000,k=L.findLastIndex(e=>e[0]<=t);if(k!==n){n=k;seek(t)}if(t>end){stop();return}run=requestAnimationFrame(tick)};run=requestAnimationFrame(tick)};
+    seek(end);window.film={seek,live:L}}
+
   if(D.sentry){$('sentry').hidden=false;for(const l of D.sentry){const box=el('div'),sc=el('div','scroll'),t=el('div','tl'),pc=m=>(100*m/l.end).toFixed(2)+'%',
       put=(to,c,from,until,...kids)=>{const d=el('div',c);d.style.left=pc(from);if(until!=null)d.style.width=pc(until-from);d.append(...kids);to.append(d)},
       segments=(to,text)=>l.releases.forEach(([,at],i)=>put(to,'sg',at,(l.releases[i+1]||[0,l.end])[1],text(i)));

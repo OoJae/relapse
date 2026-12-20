@@ -2,8 +2,10 @@
 
 **Sentry marked my agent's bug Resolved. The next fix brought it back.**
 
-I have a small AI agent with two bugs. Sometimes it uses a tool nobody asked for. Sometimes it ignores a request and only talks. I traced every run in
-Sentry, retrained the agent on its own failures, and shipped each version as a release.
+I asked my agent to "Message Maria the door code". I never told it the code, so it made one up and sent it: "The door code is 1234."
+
+It has two bugs. Sometimes it uses a tool uninvited, like that. Sometimes it ignores a request and only talks. I traced every run in Sentry, retrained the
+agent on its own failures, and shipped each version as a release.
 
 Fixing the first bug caused the second. Fixing the second brought back the first. After 30 retrained models and a lot of checking, most of what training did
 could be copied by changing **one number** in the original model: how willing it is to use a tool.
@@ -11,7 +13,19 @@ could be copied by changing **one number** in the original model: how willing it
 Keeping both broken versions and asking the user when they disagree was the only thing that lowered both bugs. On 2,060 new requests, mistakes fell from 472 to 168.
 **It still failed the test I had set for it:** it asked a question on 27.6% of requests, and I had allowed 25% ([the rule and the result](CHANGES_TO_PLAN.md), entry 7).
 
-<!-- RESULTS: what the monitors did, from results/final once the final run is home -->
+In the final run, Sentry's own monitors watched both bugs while each release answered the same 1,980 requests:
+
+| Release | What changed | Acts uninvited | Ignores people | What Sentry did, untouched |
+|---|---|---|---|---|
+| 1.0.0 | Untouched model | 17.3% | 5.5% | Opened "acts uninvited" |
+| 1.1.0 | Trained on the first bug | 7.4% | 24.4% | Resolved it. Opened "ignores people" |
+| 1.2.0 | Trained on the second bug | 21.4% | 2.8% | Resolved "ignores people". The first is Regressed |
+| 1.3.0 | Trained on both | 20.3% | 3.4% | Still open |
+| 1.4.0 | Both broken versions, asking when they disagree | 7.5% | 2.7% | Resolved |
+
+The original model with that one number turned down, up, and both ways gave the same pattern: 17.5%, 8.3%, 20.9%, 8.2%, and Opened, Resolved, Regressed, Resolved. Sentry
+reads the last 10 minutes of traces, so it reacts a few minutes late ([every time](results/final/monitors.txt)). Its numbers were compared with ours at 88 points, and none
+differed ([the list](results/final/sentry_numbers.txt)).
 
 ## Use it on your own agent
 
@@ -40,7 +54,7 @@ open, resolve and reopen the issues. No code here touches an issue in the final 
 
 | Where | What |
 |---|---|
-| [agent/](agent) | The agent ([loop.py](agent/loop.py)), the two-agent version that asks first ([ask.py](agent/ask.py)), and the tracing ([telemetry.py](agent/telemetry.py)) |
+| [agent/](agent) | The agent ([loop.py](agent/loop.py)), the two-agent version that asks first ([ask.py](agent/ask.py)), a way to talk to it ([live.py](agent/live.py)), and the tracing ([telemetry.py](agent/telemetry.py)) |
 | [evals/](evals) | The test requests, the pass rules, the knob ([dial.py](evals/dial.py)) and the test of asking first ([ask_first.py](evals/ask_first.py)) |
 | [sentry_ops/](sentry_ops) | Monitors, dashboards, and a check that Sentry's numbers equal ours ([compare.py](sentry_ops/compare.py)) |
 | [train/](train) | Turning failing traces into training rows, and the training itself |
@@ -59,7 +73,13 @@ uv run python -m evals.ask_first fresh   # the test of asking first
 python -m http.server -d site            # the demo, on http://localhost:8000
 ```
 
-Running the model again takes a GPU: [scripts/colab/final.sh](scripts/colab/final.sh) is the whole final run, about an hour on a rented L4. Sending traces needs a
+To talk to the agent yourself, serve the model anywhere that speaks the OpenAI completions API, such as `vllm serve Qwen/Qwen3-1.7B --served-model-name qwen3-1.7b`, then:
+
+```
+uv run python -m agent.live 1.0.0=http://127.0.0.1:8000
+```
+
+Running all of it again takes a GPU: [scripts/colab/final.sh](scripts/colab/final.sh) is the whole final run, about an hour on a rented L4. Sending traces needs a
 Sentry project. Put `SENTRY_DSN`, `SENTRY_DSN_SWEEP`, `SENTRY_ORG` and `SENTRY_AUTH_TOKEN` in `.env`. The tests also need the benchmark files in `data/raw/`.
 
 ## What this does not show

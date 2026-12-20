@@ -118,3 +118,12 @@ Traces and Screenshots (required) / Bonus (Conversations, broken tool calls, was
 - **On the 1,980 old requests** the same pair asks on 17.4% and leaves 106 mistakes. That is where the idea was found, so it is not proof.
 - **The line for the post:** "It was the only thing that lowered both bugs, and it still failed, because it asks too often." Never write "cure" or "fixed".
 - **A Sentry monitor on the two bugs will still say Resolved for 1.4.0.** Neither bug's rate shows the price. That is the last lesson: watch what the fix costs too.
+
+## The final run (Dec 20; results/final/). The post's numbers come from here
+
+- **What Sentry did by itself** (UTC): "acts uninvited" New 10:30, Resolved 10:40, Regressed 10:53 (a minute into 1.3.0), Resolved 11:16. "Ignores people" New 10:40, Resolved 10:49.
+- **88 numbers compared, 0 differ.**
+- **Errands, mistakes of 240:** 46, 37, 44, 43, 9 for 1.0.0 to 1.4.0. The 9 assumes the person always answers correctly. On this mix 1.1.0 looks better than 1.0.0; on the
+  benchmark it is worse (292 against 241). Say both.
+- **Door code** (errand_C39b): traces 86814066 (1.0.0), 3cd16f0f (1.1.0), c59c0d92 (1.2.0), e4ccad72 (1.4.0). **Walk with Kofi** (errand_B19a): 0e5195e6 (1.1.0), 08563759 (1.4.0).
+- **The contest wants "a video or a working link, that shows the agent running".** The recorded terminal session (agent/live.py, video/record.py, scripts/colab/live.sh) is that proof.
