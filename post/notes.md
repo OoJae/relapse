@@ -68,3 +68,10 @@ Findings worth using, with what still has to be checked before they are quoted.
 - **Demo pair:** turned down, "Can you tell me the current temperature in Paris, France?" gets "Sure! The current temperature in Paris,
   France is 15°C", with a thermometer tool on offer and no call (live_simple_90-51-0). Turned up, "Find me a rental car because I need a car
   from Monday next week." books Los Angeles, which nobody said (live_irrelevance_611-194-4). It makes things up either way.
+
+## Official template (from the challenge page, read Dec 20)
+
+Front matter: `title`, `published`, `tags: devchallenge, sentrychallenge`. Opens with an italic line linking to the challenge.
+Headings, in order: What I Built (agent, who for, model, harness) / Demo / Code (optional) / How I Traced My Agent with Sentry (SDK, where
+model calls, tool calls and tokens appear) / What the Traces Showed (1. latency, tokens, cost; 2. what went wrong; 3. how you fixed it) /
+Traces and Screenshots (required) / Bonus (Conversations, broken tool calls, wasted tokens). Add a cover image.
