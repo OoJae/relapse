@@ -193,7 +193,7 @@ And here is the part that stays with me. In the final run, **Sentry marked the f
 
 **The same issue, after the second fix.**
 
-TODO: issue page, Regressed (images/issue_regressed.png)
+![Sentry's issue page for "Agent: acts uninvited", now marked Regressed. The failure rate goes above the 15% line, drops below it, and goes above it again. The activity list reads: First seen, Resolved, Regressed.](images/issue_regressed.png)
 TODO: monitor page with the issue's open periods
 TODO: dashboard, both lines side by side
 
