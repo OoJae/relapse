@@ -192,7 +192,8 @@ themselves: the failure rate of each bug, at the same 15% line. A monitor closes
 
 **Settled by a dry run with made-up data, before the final run** (results/shipped/monitor_dry_run.txt). Three pretend releases failed 17%, 8% and 22% of the
 time. The monitor opened an issue, resolved it, and reopened the same issue as Regressed, with no help from us. Sentry's code gives the limit: if
-the bug stays away for more than 24 hours, the monitor opens a new issue instead. So in the final run:
+the bug stays away for more than 24 hours, the monitor opens a new issue instead. Silence does not count as a fix: with nothing sent for seven
+minutes, the issue stayed Regressed. So in the final run:
 
 - our script raises, resolves and reopens nothing in Sentry. It only works out what our own rule would have done, to compare;
 - each monitor looks back over 10 minutes. Each release gets its 1,980 requests spread over 6.5 minutes, in one fixed shuffled order (seed 0), with 3 to

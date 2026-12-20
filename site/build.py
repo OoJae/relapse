@@ -11,9 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from agent.ask import decide, question  # noqa: E402
 from evals import bfcl, dial as D  # noqa: E402
 
 LOW = -9.0       # below this the model hardly calls anything
+PAIR = (-8.0, 4.0)   # the two settings that ask each other, fixed in CHANGES_TO_PLAN.md, entry 7
 EXAMPLES = {     # id: (button, caption when it calls, caption when it does not)
     "live_irrelevance_611-194-4": ("Rental car", "Nobody said Los Angeles, and nobody gave those dates. It filled in the blanks.",
                                    "Good. It asks for what is missing."),
@@ -76,7 +78,14 @@ def main() -> None:
             s = said(rows[k][i])
             if not steps or steps[-1][1] != s:
                 steps.append([n, s])
-        examples.append({"name": name, "bug": bug[i], "user": tasks[i].user.strip(), "yes": yes, "no": no, "steps": steps})
+        # What asking first does with this request: the same rule and the same wording as the real agent.
+        careful, eager = (rows[k][i] for k in PAIR)
+        what = decide(called[PAIR[0]][i], called[PAIR[1]][i])
+        acting, quiet = (careful, eager) if called[PAIR[0]][i] else (eager, careful)
+        first = {"do": what, "act": said(acting), "talk": said(quiet if what == "ask" else careful)}
+        if what == "ask":
+            first["q"] = question(acting["calls"][0])
+        examples.append({"name": name, "bug": bug[i], "user": tasks[i].user.strip(), "yes": yes, "no": no, "steps": steps, "first": first})
 
     releases = {"1.0.0": "base__seed0", "1.1.0": "fix_a__seed4", "1.2.0": "naive_b__seed4"}
     made = {r: D.decisions(D.RAW / f"{r}__{f}.jsonl") for r, f in releases.items()}
@@ -84,14 +93,14 @@ def main() -> None:
              "tools": [[t["function"]["name"], t["function"]["description"].split(". ")[0].rstrip(".")] for t in tasks[i].tools]}
             for i, why in GAME.items()]
 
-    data = {"knob": knob, "A": [rate(called[k], "A") for k in knob], "B": [rate(called[k], "B") for k in knob],
+    data = {"knob": knob, "pair": [knob.index(b) for b in PAIR], "A": [rate(called[k], "A") for k in knob], "B": [rate(called[k], "B") for k in knob],
             "calls": [sum(called[k].values()) for k in knob], "mistakes": [D.score(called[k], bug)[1] for k in knob],
             "size": size, "trained": trained, "examples": examples, "game": game, "wall": wall}
     out = ROOT / "site/data.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print(f"{out.stat().st_size / 1000:.0f} kB, {len(wall)} requests, {len(knob)} settings")
     for e in examples:
-        print(e["name"], [(knob[n], "call" if "call" in s else "text") for n, s in e["steps"]])
+        print(e["name"], [(knob[n], "call" if "call" in s else "text") for n, s in e["steps"]], e["first"]["do"], e["first"].get("q", ""))
     print("game, right answers:", {r: sum(g["models"][r] == g["call"] for g in game) for r in releases})
 
 

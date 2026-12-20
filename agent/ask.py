@@ -32,7 +32,7 @@ class Shared:
 
 def question(call: dict) -> str:
     """Plain words for the user, built from the call itself: no extra model call."""
-    values = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in call["arguments"].items()) or "no details"
+    values = ", ".join(f"{k.replace('_', ' ').strip()}: {v}" for k, v in call["arguments"].items()) or "no details"
     return f"Should I use {call['name'].replace('_', ' ').replace('.', ' ')}? ({values})"
 
 

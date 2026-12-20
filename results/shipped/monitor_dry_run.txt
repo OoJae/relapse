@@ -1,0 +1,36 @@
+10:39:27  release 1.0.0: 17% of runs fail
+10:39:28    Dry run: acts uninvited: quiet
+10:40:28    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:41:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:42:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:43:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:44:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:45:32    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:46:30    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:47:27  release 1.1.0: 8% of runs fail
+10:47:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:48:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:49:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:50:30    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:51:31    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/new
+10:52:31    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:53:30    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:54:31    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:55:27  release 1.2.0: 22% of runs fail
+10:55:29    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:56:29    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:57:29    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:58:30    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+10:59:30    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+11:00:30    Dry run: acts uninvited: ERRAND-SWEEP-4 resolved/None
+11:01:31    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:02:31    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:03:28  nothing sent from here on
+11:03:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:04:29    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:05:30    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:06:30    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:07:30    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:08:31    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:09:31    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
+11:10:31    Dry run: acts uninvited: ERRAND-SWEEP-4 unresolved/regressed
