@@ -1,0 +1,55 @@
+Written calls among the prompts with no real call, and the rates once they count
+  dial -16.00  written  475  A   8.5%  B  55.7%
+  dial -12.00  written  471  A   8.0%  B  55.6%
+  dial -10.00  written  227  A   7.9%  B  49.8%
+  dial  -9.00  written  106  A   9.4%  B  36.5%
+  dial  -8.50  written   66  A   9.4%  B  30.2%
+  dial  -8.25  written   54  A   9.9%  B  28.1%
+  dial  -8.00  written   46  A  10.2%  B  26.7%
+  dial  -7.75  written   35  A  10.5%  B  23.9%
+  dial  -7.50  written   32  A  11.0%  B  22.3%
+  dial  -7.25  written   30  A  10.8%  B  19.6%
+  dial  -7.00  written   25  A  11.3%  B  17.7%
+  dial  -6.50  written   16  A  12.0%  B  16.1%
+  dial  -6.00  written   13  A  12.7%  B  14.2%
+  dial  -5.50  written   12  A  12.9%  B  12.2%
+  dial  -5.00  written    8  A  13.5%  B  10.4%
+  dial  -4.00  written    6  A  14.5%  B   8.6%
+  dial  -2.00  written    2  A  15.8%  B   6.8%
+  dial  -1.00  written    0  A  16.8%  B   6.2%
+  dial  +0.00  written    0  A  17.3%  B   5.2%
+  dial  +1.00  written    0  A  18.5%  B   4.1%
+  dial  +2.00  written    0  A  19.3%  B   3.6%
+  dial  +4.00  written    0  A  20.6%  B   2.7%
+  dial  +8.00  written    0  A  23.4%  B   1.9%
+  fix_a   0  written    0  A   8.5%  B  23.2%  against the dial +2.13
+  fix_a   1  written    1  A   8.6%  B  20.0%  against the dial +2.44
+  fix_a   2  written    1  A   7.2%  B  30.1%  against the dial +2.48
+  fix_a   3  written    1  A   7.3%  B  27.4%  against the dial +2.42
+  fix_a   4  written    1  A   7.5%  B  24.6%  against the dial +2.80
+  naive_b 0  written    1  A  22.8%  B   2.4%  against the dial -0.30
+  naive_b 1  written    2  A  23.9%  B   2.4%  against the dial -0.56
+  naive_b 2  written    0  A  21.7%  B   2.8%  against the dial -0.32
+  naive_b 3  written    0  A  21.8%  B   2.8%  against the dial -0.34
+  naive_b 4  written    1  A  21.4%  B   2.8%  against the dial -0.25
+  placebo 0  written    0  A  18.3%  B   3.8%  against the dial +0.24
+  placebo 1  written    0  A  17.6%  B   4.2%  against the dial +0.36
+  placebo 2  written    0  A  15.0%  B   6.4%  against the dial +0.63
+  placebo 3  written    1  A   8.1%  B  23.0%  against the dial +2.51
+  placebo 4  written    2  A  12.9%  B   8.4%  against the dial +1.10
+  replay  0  written    1  A  23.0%  B   2.4%  against the dial -0.34
+  replay  1  written    2  A  23.6%  B   2.1%  against the dial -0.25
+  replay  2  written    0  A  20.2%  B   3.0%  against the dial -0.05
+  replay  3  written    0  A  20.9%  B   2.8%  against the dial -0.14
+  replay  4  written    0  A  21.1%  B   3.0%  against the dial -0.36
+  joint   0  written    1  A  11.9%  B  10.5%  against the dial +1.29
+  joint   1  written    2  A  16.1%  B   6.1%  against the dial +0.31
+  joint   2  written    0  A  12.1%  B   9.8%  against the dial +1.24
+  joint   3  written    4  A  12.0%  B   9.4%  against the dial +1.40
+  joint   4  written    0  A  19.4%  B   3.1%  against the dial +0.22
+  paired  0  written    2  A  23.4%  B   2.2%  against the dial -0.27
+  paired  1  written    1  A  22.9%  B   2.4%  against the dial -0.32
+  paired  2  written    0  A  18.2%  B   3.8%  against the dial +0.29
+  paired  3  written    2  A  16.8%  B   5.1%  against the dial +0.41
+  paired  4  written    2  A  20.5%  B   3.3%  against the dial -0.28
+TRAINING ADDED SOMETHING: 24 of 30 the same, 6 better, 0 worse

@@ -133,3 +133,15 @@ what matters, so the 15-order training runs are dropped.
   the new rates, whatever they are.
 - Each errand-agent release also runs the 240 errands, one request at a time, for times and costs, and eight scripted
   conversations (`evals/talks.py`). All of them are kept.
+
+## 5. The "one dial" verdict does not survive a fairer count (Dec 20, 2026)
+
+While choosing examples for the demo we saw that, at low settings, the dial sometimes makes the model write a tool call as plain text
+instead of making it. The test counted that as no call. Counting it as a call for every model (`evals/plain_calls.py`,
+`results/plain_calls.txt`, not planned beforehand) gives **24 of 30 the same and 6 better, so the pre-set verdict flips** from "one
+dial" to "training added something". The six are all five first fixes (2.1 to 2.8 points better than the dial) and one placebo.
+
+What holds under both counts, and is all we claim:
+
+- The relapse is one dial. Second fix, replay and cure are within 0.6 points of it, in every seed.
+- The first fix is not. It beats the dial, and still makes more mistakes than the untouched model in every seed.

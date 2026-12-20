@@ -64,3 +64,7 @@ Findings worth using, with what still has to be checked before they are quoted.
   looks up exactly that. So the true base rate of bug A is nearer 14% than 17%. Disclose it. All 20 correct-tool calls were judged right.
 - **What bug A really is:** often the tool is close, but the user left out something it needs, and the model makes it up: a train
   from New York to Los Angeles nobody named, weather for a city nobody gave, $122 to "visa". Explain the bug that way in the post.
+- **Use the claim in CHANGES_TO_PLAN.md, entry 5.** "One number does the same thing" is true of the relapse, not of the first fix.
+- **Demo pair:** turned down, "Can you tell me the current temperature in Paris, France?" gets "Sure! The current temperature in Paris,
+  France is 15°C", with a thermometer tool on offer and no call (live_simple_90-51-0). Turned up, "Find me a rental car because I need a car
+  from Monday next week." books Los Angeles, which nobody said (live_irrelevance_611-194-4). It makes things up either way.
