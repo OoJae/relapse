@@ -228,7 +228,7 @@ I also wrote eight short conversations and ran each release through them. The nu
 
 It has a contact lookup tool.
 
-That conversation also led me to a small bug in Sentry. The Transcript tab left out the last reply, because its text was word for word the same as the first one. The span was there, and so was the Timeline entry. I made the smallest case I could: change one word and the reply comes back. TODO: link to the report, if filed
+That conversation also led me to a small bug in Sentry. The Transcript tab left out the last reply, because its text was word for word the same as the first one. The span was there, and so was the Timeline entry. I made the smallest case I could: change one word and the reply comes back. I [reported it](https://github.com/getsentry/sentry/issues/135653).
 
 ## What this does not show
 

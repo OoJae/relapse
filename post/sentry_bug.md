@@ -1,4 +1,5 @@
-<!-- Draft. Not filed. For getsentry/sentry, laid out like their bug form. Link and DSN are left blank on purpose.
+<!-- Filed on 20 December 2026: https://github.com/getsentry/sentry/issues/135653
+     Laid out like their bug form. Link and DSN are left blank on purpose.
      Checked 20 December 2026: the code is unchanged at d32c7bad3, and searches of their issues and pull requests found no earlier report. -->
 # Conversations: Transcript leaves out an agent's reply when its text repeats an earlier one
 
