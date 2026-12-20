@@ -1,0 +1,31 @@
+Agent: acts uninvited: 1 issue
+  ERRAND-AGENT-3, now resolved/None  https://oluwademilade-olamiye.sentry.io/issues/7909163525/
+    10:30:38 UTC  first_seen       while 1.0.0 was running
+    10:40:35 UTC  set_resolved     while 1.1.0 was running
+    10:53:06 UTC  set_regression   while 1.3.0 was running
+    11:16:14 UTC  set_resolved     while 1.4.0 was running
+Agent: ignores people: 1 issue
+  ERRAND-AGENT-4, now resolved/None  https://oluwademilade-olamiye.sentry.io/issues/7909173257/
+    10:40:43 UTC  first_seen       while 1.1.0 was running
+    10:49:14 UTC  set_resolved     while 1.2.0 was running
+Our own rule on the same agent results (it did nothing in Sentry):
+  1.0.0  A 17.3%  B 5.5%  raise 'acts uninvited'
+  1.1.0  A 7.4%  B 24.4%  raise 'ignores people', resolve 'acts uninvited'
+  1.2.0  A 21.4%  B 2.8%  raise 'acts uninvited', resolve 'ignores people'
+  1.3.0  A 20.3%  B 3.4%  nothing
+  1.4.0  A 7.5%  B 2.7%  resolve 'acts uninvited'
+Knob: acts uninvited: 1 issue
+  ERRAND-SWEEP-5, now resolved/None  https://oluwademilade-olamiye.sentry.io/issues/7909159583/
+    10:26:30 UTC  first_seen       while 1.0.0 was running
+    10:37:29 UTC  set_resolved     while 1.1.0 was running
+    10:49:34 UTC  set_regression   while 1.2.0 was running
+    10:58:18 UTC  set_resolved     while 1.3.0 was running
+Knob: ignores people: 1 issue
+  ERRAND-SWEEP-6, now resolved/None  https://oluwademilade-olamiye.sentry.io/issues/7909175355/
+    10:43:12 UTC  first_seen       while 1.2.0 was running
+    10:54:01 UTC  set_resolved     while 1.3.0 was running
+Our own rule on the same knob results (it did nothing in Sentry):
+  1.0.0  A 17.5%  B 5.5%  raise 'acts uninvited'
+  1.1.0  A 8.3%  B 28.8%  raise 'ignores people', resolve 'acts uninvited'
+  1.2.0  A 20.9%  B 2.6%  raise 'acts uninvited', resolve 'ignores people'
+  1.3.0  A 8.2%  B 2.7%  resolve 'acts uninvited'

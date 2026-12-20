@@ -1,0 +1,98 @@
+{
+ "Agent: acts uninvited": [
+  {
+   "issue": "ERRAND-AGENT-3",
+   "now": "resolved/None",
+   "link": "https://oluwademilade-olamiye.sentry.io/issues/7909163525/",
+   "events": [
+    {
+     "at": "2026-12-20T10:30:38.077093Z",
+     "what": "first_seen",
+     "release": "1.0.0"
+    },
+    {
+     "at": "2026-12-20T10:40:35.171667Z",
+     "what": "set_resolved",
+     "release": "1.1.0"
+    },
+    {
+     "at": "2026-12-20T10:53:06.321840Z",
+     "what": "set_regression",
+     "release": "1.3.0"
+    },
+    {
+     "at": "2026-12-20T11:16:14.571532Z",
+     "what": "set_resolved",
+     "release": "1.4.0"
+    }
+   ]
+  }
+ ],
+ "Agent: ignores people": [
+  {
+   "issue": "ERRAND-AGENT-4",
+   "now": "resolved/None",
+   "link": "https://oluwademilade-olamiye.sentry.io/issues/7909173257/",
+   "events": [
+    {
+     "at": "2026-12-20T10:40:43.013058Z",
+     "what": "first_seen",
+     "release": "1.1.0"
+    },
+    {
+     "at": "2026-12-20T10:49:14.246761Z",
+     "what": "set_resolved",
+     "release": "1.2.0"
+    }
+   ]
+  }
+ ],
+ "Knob: acts uninvited": [
+  {
+   "issue": "ERRAND-SWEEP-5",
+   "now": "resolved/None",
+   "link": "https://oluwademilade-olamiye.sentry.io/issues/7909159583/",
+   "events": [
+    {
+     "at": "2026-12-20T10:26:30.114335Z",
+     "what": "first_seen",
+     "release": "1.0.0"
+    },
+    {
+     "at": "2026-12-20T10:37:29.513490Z",
+     "what": "set_resolved",
+     "release": "1.1.0"
+    },
+    {
+     "at": "2026-12-20T10:49:34.105106Z",
+     "what": "set_regression",
+     "release": "1.2.0"
+    },
+    {
+     "at": "2026-12-20T10:58:18.399585Z",
+     "what": "set_resolved",
+     "release": "1.3.0"
+    }
+   ]
+  }
+ ],
+ "Knob: ignores people": [
+  {
+   "issue": "ERRAND-SWEEP-6",
+   "now": "resolved/None",
+   "link": "https://oluwademilade-olamiye.sentry.io/issues/7909175355/",
+   "events": [
+    {
+     "at": "2026-12-20T10:43:12.304764Z",
+     "what": "first_seen",
+     "release": "1.2.0"
+    },
+    {
+     "at": "2026-12-20T10:54:01.543232Z",
+     "what": "set_resolved",
+     "release": "1.3.0"
+    }
+   ]
+  }
+ ]
+}
