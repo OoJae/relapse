@@ -58,13 +58,27 @@ def test_the_story_in_rates():
     state = {}
     assert alarm.judge(state, {"A": 0.25, "B": 0.06}) == [("raise", "A")]
     assert alarm.judge(state, {"A": 0.05, "B": 0.20}) == [("resolve", "A"), ("raise", "B")]
-    assert alarm.judge(state, {"A": 0.20, "B": 0.05}, {"A": [0.02]}) == [("raise", "A"), ("resolve", "B")]
+    assert alarm.judge(state, {"A": 0.20, "B": 0.05}) == [("raise", "A"), ("resolve", "B")]
 
 
 def test_noise_neither_raises_nor_resolves():
     state = {}
     alarm.judge(state, {"A": 0.25, "B": 0.06})
     assert alarm.judge(state, {"A": 0.14, "B": 0.10}) == []
+
+
+def test_the_experiment_under_the_final_rule():
+    """The figures quoted in CHANGES_TO_PLAN.md, entry 3."""
+    from evals.gates import rates
+    base = rates("1.0.0", "base", 0)
+    for arm, reopened in (("naive_b", 5), ("placebo", 2)):
+        back = 0
+        for seed in range(5):
+            state = {}
+            assert alarm.judge(state, base) == [("raise", "A")]
+            assert alarm.judge(state, rates("1.1.0", "fix_a", seed)) == [("resolve", "A"), ("raise", "B")]
+            back += ("raise", "A") in alarm.judge(state, rates("1.2.0", arm, seed))
+        assert back == reopened
 
 
 def test_acting_on_sentry_never_sends_a_substatus():
@@ -74,7 +88,7 @@ def test_acting_on_sentry_never_sends_a_substatus():
         sent.append((request.method, request.url.path, request.content.decode()))
         return httpx.Response(200, json=[{"id": "7"}] if request.method == "GET" else {})
     client = Sentry("org", "token", transport=httpx.MockTransport(api))
-    state = {"A": alarm.Bug(open=True, opened_at=0.25), "B": alarm.Bug(reference=0.06)}
+    state = {"A": alarm.Bug(open=True, opened_at=0.25), "B": alarm.Bug()}
     failing = {"id": "b1", "bug": "B", "failure": "ignored_request", "trace_id": "a" * 32, "span_id": "b" * 16}
     judge_release.act(client, "errands", "1.1.0", state, {"A": 0.05, "B": 0.2}, [failing])
     put = [s for s in sent if s[0] == "PUT"]

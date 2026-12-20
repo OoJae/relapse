@@ -48,11 +48,12 @@ def test_schema_keeps_a_parameter_named_type():
 
 
 def test_alarm_rule():
-    assert alarm.check(0.15, None).fire and not alarm.check(0.14, None).fire
-    assert not alarm.check(0.14, 0.10).fire                     # under the 5-point floor
-    assert alarm.check(0.16, 0.10).fire
-    assert not alarm.check(0.16, 0.10, [0.04, -0.01]).fire      # placebo moved 4: need 8
-    assert alarm.check(0.19, 0.10, [0.04]).fire
+    state = {}
+    assert alarm.judge(state, {"A": 0.149}) == []
+    assert alarm.judge(state, {"A": 0.15}) == [("raise", "A")]
+    assert alarm.judge(state, {"A": 0.30}) == []                # already open: no second error
+    assert alarm.judge(state, {"A": 0.076}) == []               # not halved yet
+    assert alarm.judge(state, {"A": 0.075}) == [("resolve", "A")]
 
 
 def test_benchmark_counts_and_ids():

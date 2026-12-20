@@ -103,3 +103,22 @@ No fix without training met gate 4's marks either (A at most 8.7%, B at most 8.1
 | Qwen3-4B | 16.9% | 4.1% |
 | Code check | 6.7% | 23.9% |
 | Asking the model to check its own call | 16.1% | 6.3% |
+
+## 3. A simpler alarm, changed after seeing the results (Dec 20, 2026)
+
+This is the one rule changed with the results in view, so it needs the most care in the post.
+
+**Before.** A resolved bug raised an error again only if its rate rose by 5 points or by twice the largest placebo shift,
+whichever was more. That assumed the placebo would show only noise. It moved bug A by up to 9.8 points, so bug A would have
+had to reach 26.7 to 28.2%. It reached 21.3 to 23.7%. **Under the original rule Sentry would never have reopened bug A.**
+
+**Now.** One line for both bugs: an error is raised at 15%, the level that already opened a new bug, and a bug counts as fixed
+when its rate has halved (unchanged).
+
+**Why.** An alarm should say that the bug is back. Why it came back is what the placebo and the dial are for.
+
+**What it does, over five seeds.** Bug A opens in 1.0.0, is resolved in 1.1.0 while bug B opens, and bug A is raised again in
+1.2.0: five of five. After the placebo it is raised in two of five. A test checks these counts against the raw results.
+
+**The demo** will be built around the dial instead of the 15 possible fix orders. The cure and replay show that the order is not
+what matters, so the 15-order training runs are dropped.
