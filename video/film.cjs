@@ -17,9 +17,12 @@ const shots=k=>({
   ask:{keep:'.amp',css:'.top,.presets{display:none!important}',secs:12,do:[[2.2,"document.getElementById('sw').click()"]]},
   question:{keep:'#names',css:'#names{display:none}.ask{font-size:1.15em}',secs:8,
     do:[[0,`document.getElementById('sw').click();${pick('Rental car')}`],[4.5,"document.querySelectorAll('#yn button')[1].click()"]]},
+  cover:{keep:'.amp',size:[1000,420],css:'.top,.presets,.first,.ends,#dial{display:none!important}body>section:has(.amp) .in{min-height:420px;padding:0 44px}body>section:has(.amp){min-height:420px}',secs:0,
+    do:[[0,dial(k.down)],[0,dial(k.up)]]},
   strip:{keep:'#saw',css:'#sentry{zoom:1.02}',secs:0,do:[]},
   chart_dark:{keep:'#plot',css:'h2,details,#tip,#landed>p,.two>div:last-child{display:none!important}.two{grid-template-columns:1fr;margin:0}#plot{height:560px}#amber{display:none}body,section:has(#plot){background:#0b0c10!important}section:has(#plot) .in{justify-content:flex-start!important;padding-top:14px;min-height:0!important}',secs:0,
-    do:[[0,"document.documentElement.dataset.theme='dark';document.querySelector('#guess button').click()"]]},
+    do:[[0,"document.documentElement.dataset.theme='dark';document.querySelector('#guess button').click()"],
+      [0,"new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{[...document.querySelectorAll('#plot text')].filter(t=>t.textContent==='Ask first').forEach(t=>t.remove());r()})))"]]},
   chart:{keep:'#plot',css:'.guess,details,#tip{display:none!important}#landed>p{display:none}',secs:0,do:[[0,"document.querySelector('#guess button').click()"]]},
 });
 const tick=`(ms)=>{for(const a of document.getAnimations()){a.pause();const end=a.effect.getComputedTiming().endTime,t=(a.currentTime||0)+ms;t>=end?a.finish():a.currentTime=t}}`;
@@ -31,7 +34,7 @@ const tick=`(ms)=>{for(const a of document.getAnimations()){a.pause();const end=
   const {knob}=await page.evaluate(()=>fetch('data.json').then(r=>r.json()).then(d=>({knob:d.knob})));
   const all=shots({zero:knob.indexOf(0),down:knob.indexOf(-8),up:knob.indexOf(4)});
   for(const name of want.length?want:Object.keys(all)){
-    const s=all[name];await page.goto(url,{waitUntil:'networkidle0'});await page.addStyleTag({content:css+only(s.keep)+s.css});await page.evaluate(()=>document.fonts.ready);
+    const s=all[name],[width,height]=s.size||[1280,720];await page.setViewport({width,height,deviceScaleFactor:s.size?2:1.5});await page.goto(url,{waitUntil:'networkidle0'});await page.addStyleTag({content:css+only(s.keep)+s.css});await page.evaluate(()=>document.fonts.ready);
     const todo=[...s.do];
     if(!s.secs){for(const[,js]of todo)await page.evaluate(js);await page.evaluate(`(${tick})(5000)`);await page.screenshot({path:path.join(out,name+'.png')});console.log(name,'still');continue}
     const file=path.join(out,name+'.mp4'),ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r',FPS,'-i','-','-c:v','libx264','-threads','2','-crf','16','-pix_fmt','yuv420p','-r',FPS,'-g',FPS,file],{stdio:['pipe','inherit','inherit']});
