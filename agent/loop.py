@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 import sentry_sdk
@@ -29,6 +30,63 @@ class Run:
     span_id: str | None = None
     capped: bool = False
     messages: list[dict] = field(default_factory=list)   # the whole conversation, for the next turn
+    gpu_seconds: float = 0.0            # model time added up; more than `seconds` when two agents run side by side
+    decision: str | None = None         # agent.ask only: act, ask or reply
+    question: str | None = None
+    answer: bool | None = None
+    opinions: dict = field(default_factory=dict)
+
+
+@contextmanager
+def start(task_id: str, user: str, system: str, common: dict | None, conversation_id: str | None, history: list[dict]):
+    """One trace around one run. The caller fills in `run` and grades it; the outcome is written on the way out."""
+    common = {"task.id": task_id, **(common or {})}
+    messages = [{"role": "system", "content": system}, *history, {"role": "user", "content": user}]
+    run = Run(task_id=task_id, first=Parsed(text=""))
+    with sentry_sdk.isolation_scope():
+        sentry_sdk.new_trace()
+        if conversation_id:
+            set_conversation_id(conversation_id)
+        with t.agent_span(common) as root:
+            run.trace_id, run.span_id = root.trace_id, root.span_id
+            t.set_payload(root, "gen_ai.input.messages", t.to_parts(messages))
+            yield run, root, messages, common
+            run.messages = messages[1:]
+            root.set_attribute("run.passed", run.failure is None)
+            root.set_attribute("run.steps", run.steps)
+            root.set_attribute("run.tool_calls", len(run.calls))
+            t.set_payload(root, "gen_ai.output.messages",
+                          [{"role": "assistant", "parts": [{"type": "text", "content": run.reply}]}])
+            if run.failure:
+                root.set_attribute("failure.type", run.failure)
+                t.fail(root, run.failure, f"{run.failure} on {task_id}")
+
+
+def use_tool(run: Run, messages, parsed: Parsed, step: int, tools, backend, common, system, execute, usd_per_second, max_steps) -> None:
+    """Carry out the calls in `parsed`, then keep going until the model replies in words or runs out of steps."""
+    while parsed.calls:
+        calls = [{"id": f"call_{step}_{i}", "type": "function", "function": c} for i, c in enumerate(parsed.calls)]
+        messages.append({"role": "assistant", "content": parsed.text, "tool_calls": calls})
+        for call in calls:
+            result = _tool(call, execute, common)
+            run.calls.append(call["function"])
+            messages.append({"role": "tool", "tool_call_id": call["id"], "name": call["function"]["name"], "content": result})
+        step += 1
+        if execute is None or step >= max_steps:
+            return
+        out, parsed = chat(messages, tools, backend, common, system, step, usd_per_second)
+        count(run, out)
+    run.reply = parsed.text
+    messages.append({"role": "assistant", "content": parsed.text})
+
+
+def count(run: Run, out) -> None:
+    run.steps += 1
+    run.input_tokens += out.input_tokens
+    run.output_tokens += out.output_tokens
+    run.seconds += out.seconds
+    run.gpu_seconds += out.seconds
+    run.capped |= out.finish_reason == "length"
 
 
 def run_agent(*, task_id: str, user: str, tools: list[dict], backend: Backend,
@@ -42,55 +100,15 @@ def run_agent(*, task_id: str, user: str, tools: list[dict], backend: Backend,
     `grade(run)` returns a failure type such as "uninvited_call", or None.
     `history` holds the earlier turns of the same conversation, without the system prompt.
     """
-    common = {"task.id": task_id, **(common or {})}
-    messages = [{"role": "system", "content": system}, *history, {"role": "user", "content": user}]
-    run = Run(task_id=task_id, first=Parsed(text=""))
-
-    with sentry_sdk.isolation_scope():
-        sentry_sdk.new_trace()
-        if conversation_id:
-            set_conversation_id(conversation_id)
-        with t.agent_span(common) as root:
-            run.trace_id, run.span_id = root.trace_id, root.span_id
-            t.set_payload(root, "gen_ai.input.messages", t.to_parts(messages))
-            for step in range(max_steps):
-                out, parsed = _chat(messages, tools, backend, common, system, step, usd_per_second)
-                run.steps += 1
-                run.input_tokens += out.input_tokens
-                run.output_tokens += out.output_tokens
-                run.seconds += out.seconds
-                run.capped |= out.finish_reason == "length"
-                if step == 0:
-                    run.first = parsed
-                if not parsed.calls:
-                    run.reply = parsed.text
-                    messages.append({"role": "assistant", "content": parsed.text})
-                    break
-                calls = [{"id": f"call_{step}_{i}", "type": "function", "function": c}
-                         for i, c in enumerate(parsed.calls)]
-                messages.append({"role": "assistant", "content": parsed.text, "tool_calls": calls})
-                for call in calls:
-                    result = _tool(call, execute, common)
-                    run.calls.append(call["function"])
-                    messages.append({"role": "tool", "tool_call_id": call["id"],
-                                     "name": call["function"]["name"], "content": result})
-                if execute is None:
-                    break
-
-            run.messages = messages[1:]
-            run.failure = grade(run)
-            root.set_attribute("run.passed", run.failure is None)
-            root.set_attribute("run.steps", run.steps)
-            root.set_attribute("run.tool_calls", len(run.calls))
-            t.set_payload(root, "gen_ai.output.messages",
-                          [{"role": "assistant", "parts": [{"type": "text", "content": run.reply}]}])
-            if run.failure:
-                root.set_attribute("failure.type", run.failure)
-                t.fail(root, run.failure, f"{run.failure} on {task_id}")
+    with start(task_id, user, system, common, conversation_id, history) as (run, root, messages, common):
+        out, run.first = chat(messages, tools, backend, common, system, 0, usd_per_second)
+        count(run, out)
+        use_tool(run, messages, run.first, 0, tools, backend, common, system, execute, usd_per_second, max_steps)
+        run.failure = grade(run)
     return run
 
 
-def _chat(messages, tools, backend, common, system, step, usd_per_second):
+def chat(messages, tools, backend, common, system, step, usd_per_second):
     with t.chat_span(backend.model, {**common, "run.step": step}) as span:
         span.set_attribute("gen_ai.system_instructions", system)
         t.set_payload(span, "gen_ai.input.messages", t.to_parts(messages))

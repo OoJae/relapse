@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import sentry_sdk
 
-from agent import loop, telemetry
+from agent import ask, loop, telemetry
 from agent.backend import Backend
 from agent.qwen import to_tools
 from evals import bfcl, errands
@@ -62,17 +63,25 @@ def main() -> None:
     ap.add_argument("--environment", default="sweep")
     ap.add_argument("--package", default="errand-agent", help="the name before the @ in the Sentry release")
     ap.add_argument("--usd-per-hour", type=float, help="price of the GPU; only meaningful with one worker")
-    ap.add_argument("--suite", choices=["bfcl", "errands", "spare"], default="bfcl")
+    ap.add_argument("--suite", choices=["bfcl", "errands", "spare", "fresh"], default="bfcl")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--limit", type=int, help="first N prompts of each bug, for smoke tests")
     ap.add_argument("--out", type=Path, default=ROOT / "results/raw")
     ap.add_argument("--call-bias", type=float, help="added to the score of the token that opens a tool call (evals/dial.py)")
+    ap.add_argument("--ask", action="store_true", help="two agents, and a question when they disagree (agent/ask.py); "
+                    "--base-url and --call-bias are then the cautious agent's")
+    ap.add_argument("--eager-url", help="where the eager agent is served; the same server unless given")
+    ap.add_argument("--eager-bias", type=float)
+    ap.add_argument("--minutes", type=float, help="mix the two bugs and spread the runs evenly over this long, so Sentry's "
+                    "monitors see a steady stream")
     ap.add_argument("--note", help="a prompt from evals/controls.py, added to the system prompt")
     args = ap.parse_args()
 
     telemetry.init(f"{args.package}@{args.release}", args.environment)
     if args.suite == "bfcl":
         tasks = [t for bug in "AB" for t in bfcl.load(bug)[: args.limit]]
+    elif args.suite == "fresh":
+        tasks = bfcl.fresh()[: args.limit]
     elif args.suite == "spare":   # pool prompts kept out of every training set, for choosing the dose
         from evals.harvest import pool
         tasks = [bfcl.Task(r["id"], bug, "spare", None, r["user"], to_tools(r["functions"]))
@@ -85,29 +94,42 @@ def main() -> None:
     rows = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
     wanted, done = {t.id for t in tasks}, {r["id"] for r in rows}
     todo = [t for t in tasks if t.id not in done]
-    extra = {"adapters": args.adapters} if args.adapters else {}
-    if args.call_bias is not None:
+    if args.minutes:
+        random.Random(0).shuffle(todo)
+
+    def server(url, bias):
         from evals.dial import TOOL_CALL
-        extra["logit_bias"] = {str(TOOL_CALL): args.call_bias}
+        extra = {"adapters": args.adapters} if args.adapters else {}
+        return Backend(url, args.model, extra=extra if bias is None else {**extra, "logit_bias": {str(TOOL_CALL): bias}})
     note = ""
     if args.note:
         from evals.controls import NOTES
         note = "\n" + NOTES[args.note]
-    backend = Backend(args.base_url, args.model, extra=extra)
+    backend = server(args.base_url, args.call_bias)
+    eager = server(args.eager_url or args.base_url, args.eager_bias) if args.ask else None
     common = {"exp.arm": args.arm, "exp.seed": args.seed}
     lock, started = threading.Lock(), time.time()
 
-    def one(task):
+    def one(task, turn):
+        if args.minutes:
+            time.sleep(max(0.0, started + 60 * args.minutes * turn / len(todo) - time.time()))
         if args.suite == "errands":
             how = dict(tools=errands.TOOLS, grade=errands.grader(task), system=errands.SYSTEM,
                        execute=errands.World().execute)
         else:
             how = dict(tools=task.tools, grade=GRADE[task.bug], system=(task.system or loop.SYSTEM) + note)
-        run = loop.run_agent(
-            task_id=task.id, user=task.user, backend=backend, **how,
-            usd_per_second=args.usd_per_hour / 3600 if args.usd_per_hour else None,
-            common={**common, "task.bug": task.bug, "task.split": task.split})
-        return {"id": task.id, "bug": task.bug, "split": task.split, "failure": run.failure,
+        how |= dict(task_id=task.id, user=task.user, common={**common, "task.bug": task.bug, "task.split": task.split})
+        usd = args.usd_per_hour / 3600 if args.usd_per_hour else None
+        if args.ask:
+            # The user wants the tool exactly when the request needs one. The two agents share a GPU at the same time, so each is
+            # charged half of it.
+            run = ask.run_agent(cautious=backend, eager=eager, answer=lambda question, call: task.bug == "B",
+                                usd_per_second=usd / 2 if usd else None, **how)
+        else:
+            run = loop.run_agent(backend=backend, usd_per_second=usd, **how)
+        asked = {"decision": run.decision, "question": run.question, "answer": run.answer, "gpu_seconds": round(run.gpu_seconds, 3),
+                 "opinions": {who: said.attempted_call for who, said in run.opinions.items()}} if args.ask else {}
+        return {**asked, "id": task.id, "bug": task.bug, "split": task.split, "failure": run.failure,
                 "calls": run.first.calls, "malformed": len(run.first.malformed),
                 "text": run.first.text, "capped": run.capped, "input_tokens": run.input_tokens,
                 "output_tokens": run.output_tokens, "seconds": round(run.seconds, 3),
@@ -115,7 +137,7 @@ def main() -> None:
                 "steps": run.steps, "all_calls": run.calls, "reply": run.reply}
 
     with path.open("a") as f, ThreadPoolExecutor(args.workers) as pool:
-        jobs = [pool.submit(one, t) for t in todo]
+        jobs = [pool.submit(one, t, i) for i, t in enumerate(todo)]
         for i, job in enumerate(as_completed(jobs), 1):
             row = job.result()  # a server error stops the run: no silent gaps
             with lock:
