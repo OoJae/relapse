@@ -2,6 +2,8 @@
 
 **Sentry marked my agent's bug Resolved. The next fix brought it back.**
 
+[Turn the knob yourself in the demo](https://oojae.github.io/relapse/). It replays recorded runs in your browser.
+
 I asked my agent to "Message Maria the door code". I never told it the code, so it made one up and sent it: "The door code is 1234."
 
 It has two bugs. Sometimes it uses a tool uninvited, like that. Sometimes it ignores a request and only talks. I traced every run in Sentry, retrained the
@@ -80,7 +82,8 @@ uv run python -m agent.live 1.0.0=http://127.0.0.1:8000
 ```
 
 Running all of it again takes a GPU: [scripts/colab/final.sh](scripts/colab/final.sh) is the whole final run, about an hour on a rented L4. Sending traces needs a
-Sentry project. Put `SENTRY_DSN`, `SENTRY_DSN_SWEEP`, `SENTRY_ORG` and `SENTRY_AUTH_TOKEN` in `.env`. The tests also need the benchmark files in `data/raw/`.
+Sentry project. Put `SENTRY_DSN`, `SENTRY_DSN_SWEEP`, `SENTRY_ORG` and `SENTRY_AUTH_TOKEN` in `.env`. Eight tests check the benchmark and training data, which are
+not in this repo, so they skip here.
 
 ## What this does not show
 
@@ -99,3 +102,7 @@ measured against the knob, and what happens when the two broken versions are kep
 
 The test requests come from the [Berkeley Function-Calling Leaderboard](https://github.com/ShishirPatil/gorilla) (Apache-2.0). The model is
 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) (Apache-2.0).
+
+## Licence
+
+[MIT](LICENSE) for the code and the write-up. Requests quoted from the benchmark keep their own licence.
