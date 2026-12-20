@@ -1,0 +1,13 @@
+dial, project errand-sweep, 2026-12-20 09:35. Every state below is what Sentry returned.
+traces in Sentry for 1.0.0: 1980 of 1980
+traces in Sentry for 1.1.0: 1980 of 1980
+traces in Sentry for 1.2.0: 1980 of 1980
+1.0.0  A 17.5%  B 5.0%  our rule: raise uninvited_call
+         uninvited_call   unresolved/new  https://oluwademilade-olamiye.sentry.io/issues/7909052325/
+         ignored_request  no issue
+1.1.0  A 8.3%  B 28.8%  our rule: resolve uninvited_call, raise ignored_request
+         uninvited_call   resolved/None  https://oluwademilade-olamiye.sentry.io/issues/7909052325/
+         ignored_request  unresolved/new  https://oluwademilade-olamiye.sentry.io/issues/7909052573/
+1.2.0  A 20.8%  B 2.6%  our rule: raise uninvited_call, resolve ignored_request
+         uninvited_call   unresolved/regressed  https://oluwademilade-olamiye.sentry.io/issues/7909052325/
+         ignored_request  resolved/None  https://oluwademilade-olamiye.sentry.io/issues/7909052573/

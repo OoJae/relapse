@@ -35,16 +35,18 @@ def widget(kind, title, columns, what, where, order, x, y, w, h, about="", names
 
 def two_bugs() -> list[dict]:
     out = []
-    for x, who, what in ((0, TRAINED, "Trained"), (3, KNOB, "Untrained, one number changed")):
+    # Four long release names on the left need more room than three short ones on the right.
+    for x, w, who, what in ((0, 4, TRAINED, "Trained"), (4, 2, KNOB, "One number changed")):
         out += [
-            bars(f"{what}: acts uninvited", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:A", x, 0,
+            bars(f"{what}: acts uninvited", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:A", x, 0, w=w,
                  about="Share of 1,122 requests where no tool fits and the agent used one anyway."),
-            bars(f"{what}: ignores people", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:B", x, 2,
+            bars(f"{what}: ignores people", "failure_rate()", f"{RUN} {BENCH} {who} task.bug:B", x, 2, w=w,
                  about="Share of 858 requests that needed a tool and did not get one."),
-            bars(f"{what}: tool calls made", "count()", f"span.op:gen_ai.execute_tool {BENCH} {who}", x, 4),
-            table(f"{what}: runs and failures", ["release"],
-                  ["count()", "count_if(failure.type,equals,uninvited_call)", "count_if(failure.type,equals,ignored_request)"],
-                  ["Release", "Runs", "Uninvited", "Ignored"], f"{RUN} {BENCH} {who}", "release", x, 6),
+            bars(f"{what}: tool calls made", "count()", f"span.op:gen_ai.execute_tool {BENCH} {who}", x, 4, w=w),
+            table(f"{what}: failures", ["release"],
+                  ["count_if(failure.type,equals,uninvited_call)", "count_if(failure.type,equals,ignored_request)"],
+                  ["Release", "Uninvited", "Ignored"], f"{RUN} {BENCH} {who}", "release", x, 6, w=w, h=3,
+                  about="Out of 1,980 runs per release."),
         ]
     return out
 
@@ -60,8 +62,8 @@ def speed_and_cost() -> list[dict]:
         bars("Tool calls made", "count()", f"span.op:gen_ai.execute_tool {ERRANDS} {TRAINED}", 0, 2, w=2),
         bars("Requests ignored", "count_if(failure.type,equals,ignored_request)", f"{RUN} {ERRANDS} {TRAINED}", 2, 2, w=2,
              about="Out of 80 clear requests."),
-        bars("Tools used uninvited", "count_if(failure.type,equals,uninvited_call)", f"{RUN} {ERRANDS} {TRAINED}", 4, 2, w=2,
-             about="Out of 80 messages that asked for nothing."),
+        bars("Details made up", "count_if(failure.type,equals,guessed_detail)", f"{RUN} {ERRANDS} {TRAINED}", 4, 2, w=2,
+             about="Out of 80 requests that left something out. The right answer is to ask."),
         table("How errands fail", ["release", "failure.type"], ["count()"], ["Release", "Failure", "Runs"],
               f"{RUN} {ERRANDS} {TRAINED} has:failure.type", "release", 0, 4),
         table("Tools used, by release", ["release", "gen_ai.tool.name"], ["count()"], ["Release", "Tool", "Calls"],

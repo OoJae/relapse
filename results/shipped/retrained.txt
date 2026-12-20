@@ -1,0 +1,3 @@
+1.1.0 fix_a seed 4: DIFFERENT weights (f3a8a93c5dc7 and 16f89533c889)
+1.2.0 naive_b seed 4: DIFFERENT weights (deea7da6f549 and d5acb8548f98)
+1.3.0 paired seed 4: DIFFERENT weights (df02587b91b4 and ae7cdbb7b9d5)
