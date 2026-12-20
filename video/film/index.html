@@ -60,7 +60,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--ground)}
   <p id="c4b" class="clip cap" data-start="39" data-duration="7" data-track-index="1"><span>It said it would look it up. It never did. There is <em>no tool call</em> in the trace.</span></p>
 
   <!-- 5. Regressed -->
-  <div id="s5" class="clip win" data-start="46" data-duration="14" data-track-index="0"><div class="frame"><div class="k"><img id="s5-a" src="assets/issue_regressed.png" alt=""/><div id="g5a" class="ring" style="left:8px;top:78px;width:102px;height:32px"></div><img id="s5-b" src="assets/uninvited_again.png" alt=""/></div></div></div>
+  <div id="s5" class="clip win" data-start="46" data-duration="14" data-track-index="0"><div class="frame"><div class="k"><img id="s5-a" src="assets/issue_regressed.png" alt=""/><div id="g5a" class="ring" style="left:8px;top:78px;width:102px;height:32px"></div><div id="g5b" class="ring" style="left:1228px;top:442px;width:328px;height:124px"></div><img id="s5-b" src="assets/uninvited_again.png" alt=""/></div></div></div>
   <p id="r5" class="clip rel" data-start="46" data-duration="14" data-track-index="2"><b>1.2.0</b>, trained on the second bug</p>
   <p id="c5a" class="clip cap" data-start="46" data-duration="7.5" data-track-index="1"><span>So I fixed that too. And Sentry changed the first issue to <em>Regressed</em>.</span></p>
   <p id="c5b" class="clip cap" data-start="53.5" data-duration="6.5" data-track-index="1"><span>Same request. <em>Los Angeles</em> again.</span></p>
@@ -106,7 +106,7 @@ tl.fromTo('#s2 .frame',{y:60,opacity:0},{y:0,opacity:1,duration:.5,ease:'expo.ou
 swap('#s2-b',15.5);push('#s2-b',16.1,1.55,'100% 100%');
 swap('#s3-b',27.5);
 const mark=(id,at,until)=>{tl.fromTo(id,{opacity:0,scale:1.12},{opacity:1,scale:1,duration:.28,ease:'expo.out'},at);if(until)tl.to(id,{opacity:0,duration:.12},until)};
-mark('#g2a',11.4,13.4);mark('#g2b',13.6);mark('#g3a',24.4);mark('#g3b',29.6);mark('#g4a',36.6,39.4);mark('#g4b',41.2);mark('#g5a',48.6);mark('#g8',91.2);
+mark('#g2a',11.4,13.4);mark('#g2b',13.6);mark('#g3a',24.4);mark('#g3b',29.6);mark('#g4a',36.6,39.4);mark('#g4b',41.2);mark('#g5a',47.6);mark('#g5b',50.2);mark('#g8',91.2);
 swap('#s5-b',53.5);push('#s5-b',54.1,1.55,'100% 100%');
 tl.fromTo('#s6-a',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:5.5,ease:'none'},60.4);
 gsap.set('#s7-in',{y:-70});gsap.set('#s11-in',{y:-115});
