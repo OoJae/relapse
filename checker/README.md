@@ -22,6 +22,22 @@ One mistake fell and the other rose. Turning the knob does that too. To find out
 settings and pass them with --knob.
 ```
 
+## Run it
+
+It needs Python 3.10 or later. Run it from this folder with `python -m relapse check ...`, or install it with `pip install .` to get the
+`relapse` command.
+
+To see a full answer before you have your own results, run it on this project's saved runs. This compares the untouched model with the
+second fix, with the untouched model at 23 knob settings:
+
+```console
+$ python -m relapse check ../results/raw/1.0.0__base__seed0.jsonl ../results/raw/1.2.0__naive_b__seed0.jsonl --knob ../results/dial/1.0.0__dial*__seed0.jsonl
+...
+ONLY MOVED THE KNOB
+At the same number of tool calls (1,092), the old version makes 270 mistakes and the new one 276. The fix made the agent more willing
+to use tools, and taught it nothing this test can see.
+```
+
 ## What to give it
 
 One line per test request, with the same requests in both files:

@@ -39,7 +39,13 @@ Python 3.10 and nothing else:
 cd checker && python -m relapse check before.jsonl after.jsonl
 ```
 
-It also reads two releases straight from Sentry.
+To try it on this project's own saved runs first, from the `checker` folder: the untouched model against the second fix, with the untouched model at 23 knob settings. It answers **only moved the knob**.
+
+```
+python -m relapse check ../results/raw/1.0.0__base__seed0.jsonl ../results/raw/1.2.0__naive_b__seed0.jsonl --knob ../results/dial/1.0.0__dial*__seed0.jsonl
+```
+
+`pip install ./checker` gives you a `relapse` command instead. It also reads two releases straight from Sentry.
 
 ## How a run looks in Sentry
 
