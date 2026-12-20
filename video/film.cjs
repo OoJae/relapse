@@ -11,11 +11,11 @@ const dial=n=>`(()=>{const d=document.getElementById('dial');d.value=${n};d.disp
 const steps=(from,to,at,every)=>Array.from({length:Math.abs(to-from)},(_,i)=>[at+i*every,dial(from+Math.sign(to-from)*(i+1))]);
 const pick=name=>`[...document.querySelectorAll('#names button')].find(b=>b.textContent==='${name}').click()`;
 const shots=k=>({
-  car:{keep:'#names',css:'#names{display:none}.ask{font-size:1.15em}',secs:0,do:[[0,pick('Rental car')]]},
+  car:{keep:'#names',css:'#names{display:none}.ask{font-size:1.45em;grid-template-columns:1fr 1.5fr}.ask *{font-size:inherit!important}',secs:0,do:[[0,pick('Rental car')]]},
   knob:{keep:'.amp',css:'.top,.presets,.first{display:none!important}',secs:17,
     do:[...steps(k.zero,k.down,2.2,.24),...steps(k.down,k.up,8.2,.2)]},
   ask:{keep:'.amp',css:'.top,.presets{display:none!important}',secs:12,do:[[2.2,"document.getElementById('sw').click()"]]},
-  question:{keep:'#names',css:'#names{display:none}.ask{font-size:1.15em}',secs:8,
+  question:{keep:'#names',css:'#names{display:none}.ask{font-size:1.45em;grid-template-columns:1fr 1.5fr}.ask *{font-size:inherit!important}',secs:8,
     do:[[0,`document.getElementById('sw').click();${pick('Rental car')}`],[4.5,"document.querySelectorAll('#yn button')[1].click()"]]},
   cover:{keep:'.amp',size:[1000,420],css:'.top,.presets,.first,.ends,#dial{display:none!important}body>section:has(.amp) .in{min-height:420px;padding:0 44px}body>section:has(.amp){min-height:420px}',secs:0,
     do:[[0,dial(k.down)],[0,dial(k.up)]]},
