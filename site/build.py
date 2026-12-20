@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from agent.ask import decide, question  # noqa: E402
 from evals import bfcl, dial as D  # noqa: E402
+from sentry_ops.ship import LINES  # noqa: E402
 
 LOW = -9.0       # below this the model hardly calls anything
 PAIR = (-8.0, 4.0)   # the two settings that ask each other, fixed in CHANGES_TO_PLAN.md, entry 7
@@ -45,6 +46,27 @@ def said(row: dict) -> dict:
     if row["calls"]:
         return {"call": row["calls"][0]["name"], "args": row["calls"][0]["arguments"]}
     return {"text": row["text"][:400]}
+
+
+WORDS = {"first_seen": "New", "set_resolved": "Resolved", "set_regression": "Regressed"}
+
+
+def sentry() -> list[dict] | None:
+    """What Sentry's monitors did during the final run, release by release. None until that run is home."""
+    final = ROOT / "results/final"
+    if not (final / "monitors.json").exists():
+        return None
+    issues, out = json.loads((final / "monitors.json").read_text()), []
+    for title, who, package in (("Trained releases", "Agent", "agent"), ("One number changed, nothing trained", "Knob", "knob")):
+        steps, bugs = LINES[package][2], []
+        runs = [list(map(json.loads, (final / f"{r}__{arm}__seed4.jsonl").read_text().splitlines())) for r, arm in steps]
+        for bug, name in (("A", "acts uninvited"), ("B", "ignores people")):
+            mine = [[x["failure"] is not None for x in r if x["bug"] == bug] for r in runs]
+            events = [e for i in issues[f"{who}: {name}"] for e in i["events"] if e["what"] in WORDS]
+            bugs.append({"name": name.capitalize(), "rates": [round(100 * sum(m) / len(m), 1) for m in mine],
+                         "did": [[[WORDS[e["what"]], e["at"][11:16]] for e in events if e["release"] == r] for r, _ in steps]})
+        out.append({"title": title, "releases": [r for r, _ in steps], "bugs": bugs})
+    return out
 
 
 def main() -> None:
@@ -95,7 +117,7 @@ def main() -> None:
 
     data = {"knob": knob, "pair": [knob.index(b) for b in PAIR], "A": [rate(called[k], "A") for k in knob], "B": [rate(called[k], "B") for k in knob],
             "calls": [sum(called[k].values()) for k in knob], "mistakes": [D.score(called[k], bug)[1] for k in knob],
-            "size": size, "trained": trained, "examples": examples, "game": game, "wall": wall}
+            "size": size, "sentry": sentry(), "trained": trained, "examples": examples, "game": game, "wall": wall}
     out = ROOT / "site/data.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print(f"{out.stat().st_size / 1000:.0f} kB, {len(wall)} requests, {len(knob)} settings")

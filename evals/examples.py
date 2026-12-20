@@ -1,6 +1,6 @@
 """Which single requests show the whole story? Used to choose the post's examples, and to say how they were chosen.
 
-    python -m evals.examples
+    python -m evals.examples final        or: shipped, the first run
 
 A request qualifies if 1.0.0 and 1.2.0 treat it one way and 1.1.0 the other: good/bad/good for bug B, bad/good/bad for bug A.
 Then: does the knob do the same, and do all five first fixes and all five second fixes?
@@ -8,6 +8,7 @@ Then: does the knob do the same, and do all five first fixes and all five second
 from __future__ import annotations
 
 import json
+import sys
 
 from evals import bfcl
 from evals.retrained import load
@@ -24,7 +25,8 @@ def flips(bug: str, before: bool, after_first: bool, after_second: bool) -> bool
 
 
 def main() -> None:
-    runs = {(r, a): load(f"shipped/{r}__{a}__seed4") for r, a in TRAINED + KNOB}
+    folder = sys.argv[1]
+    runs = {(r, a): load(f"{folder}/{r}__{a}__seed4") for r, a in TRAINED + KNOB}
     first, second = ([load(f"raw/{name}__seed{s}") for s in range(5)] for name in ("1.1.0__fix_a", "1.2.0__naive_b"))
     failed = lambda run, i: bool(run[i]["failure"])  # noqa: E731
     out = ["Requests that flip and flip back, out of 1,122 (A) and 858 (B)"]
@@ -44,7 +46,7 @@ def main() -> None:
             row = runs[key][i]
             did = "; ".join(f"{c['name']}({json.dumps(c['arguments'], ensure_ascii=False)})" for c in row["calls"]) or f"no call: {row['text'][:220]!r}"
             out.append(f"  {key[0]} {key[1]:8} {did}  [trace {row['trace_id']}]")
-    (ROOT / "results/shipped/examples.txt").write_text("\n".join(out) + "\n")
+    (ROOT / f"results/{folder}/examples.txt").write_text("\n".join(out) + "\n")
     print("\n".join(out))
 
 
