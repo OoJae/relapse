@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "relapse"
+version = "0.1.0"
+description = "Did your fix make the agent better, or only more (or less) willing to use its tools?"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+relapse = "relapse.__main__:main"

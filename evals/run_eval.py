@@ -121,10 +121,9 @@ def main() -> None:
         how |= dict(task_id=task.id, user=task.user, common={**common, "task.bug": task.bug, "task.split": task.split})
         usd = args.usd_per_hour / 3600 if args.usd_per_hour else None
         if args.ask:
-            # The user wants the tool exactly when the request needs one. The two agents share a GPU at the same time, so each is
-            # charged half of it.
+            # The user wants the tool exactly when the request needs one.
             run = ask.run_agent(cautious=backend, eager=eager, answer=lambda question, call: task.bug == "B",
-                                usd_per_second=usd / 2 if usd else None, **how)
+                                usd_per_second=usd, **how)
         else:
             run = loop.run_agent(backend=backend, usd_per_second=usd, **how)
         asked = {"decision": run.decision, "question": run.question, "answer": run.answer, "gpu_seconds": round(run.gpu_seconds, 3),

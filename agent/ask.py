@@ -10,11 +10,24 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
+from threading import Lock
 
 from agent import telemetry as t
 from agent.loop import Run, chat, start, use_tool
 
 ASK = "ask_user"
+
+
+class Shared:
+    """Two calls that start together on one GPU cost the longer of the two, not the sum: half price while both run, full price after."""
+
+    def __init__(self, usd_per_second: float):
+        self.rate, self.lock, self.other = usd_per_second, Lock(), 0.0
+
+    def __call__(self, seconds: float) -> float:
+        with self.lock:
+            both, self.other = min(self.other, seconds), max(self.other, seconds)
+        return self.rate * (seconds - both / 2 if both else seconds / 2)
 
 
 def question(call: dict) -> str:
@@ -33,10 +46,11 @@ def run_agent(*, task_id: str, user: str, tools: list[dict], cautious, eager, an
     """`answer(question, call)` is the user: True for yes. The other arguments are those of agent.loop.run_agent."""
     with start(task_id, user, system, common, conversation_id, history) as (run, root, messages, common):
         # Both agents read the same messages at the same time, so the wait is the slower one, not the sum.
+        price = Shared(usd_per_second) if usd_per_second else None
         ask_both = [(who, backend, copy_context()) for who, backend in (("cautious", cautious), ("eager", eager))]
         with ThreadPoolExecutor(2) as pool:
             (out_c, said_c), (out_e, said_e) = [job.result() for job in [
-                pool.submit(ctx.run, chat, messages, tools, b, {**common, "ask.opinion": who}, system, 0, usd_per_second)
+                pool.submit(ctx.run, chat, messages, tools, b, {**common, "ask.opinion": who}, system, 0, price)
                 for who, b, ctx in ask_both]]
         for out in (out_c, out_e):
             run.input_tokens += out.input_tokens

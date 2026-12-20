@@ -67,3 +67,9 @@ def test_after_a_yes_the_agent_that_wanted_the_tool_finishes_the_job():
     world = errands.World()
     r, _ = run(Says("Sure."), Says(CALLS, "Sent."), True, grade_relevant, world.execute)
     assert world.log == [("send_message", CALL["arguments"])] and r.reply == "Sent." and r.messages[-1]["content"] == "Sent."
+
+
+def test_two_calls_at_once_cost_the_longer_one():
+    for first, second in ((2.0, 5.0), (3.0, 3.0)):
+        price = ask.Shared(10.0)
+        assert price(first) + price(second) == 10 * max(first, second)

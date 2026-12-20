@@ -126,7 +126,8 @@ def chat(messages, tools, backend, common, system, step, usd_per_second):
         span.set_attribute("model.malformed_calls", len(parsed.malformed))
         if usd_per_second is not None:
             # Sentry prices unknown models at $0; keep our measured compute cost instead.
-            span.set_attribute("gen_ai.cost.total_tokens", out.seconds * usd_per_second)
+            price = usd_per_second if callable(usd_per_second) else usd_per_second.__mul__
+            span.set_attribute("gen_ai.cost.total_tokens", price(out.seconds))
     return out, parsed
 
 

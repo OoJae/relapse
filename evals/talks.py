@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 import sentry_sdk
 
-from agent import loop, telemetry
+from agent import ask, loop, telemetry
 from agent.backend import Backend
 from evals import errands
 from evals.graders import IGNORED
@@ -29,20 +30,26 @@ TALKS = [
 ]
 
 
-def talk(name: str, tool: str, lines: tuple[str, ...], backend, release: str, common: dict, usd_per_second=None) -> list[dict]:
-    """One conversation. A turn that asks for something fails if the tool has still not been used."""
+def talk(name: str, tool: str, lines: tuple[str, ...], backend, release: str, common: dict, usd_per_second=None, eager=None) -> list[dict]:
+    """One conversation. A turn that asks for something fails if the tool has still not been used.
+    With a second agent (`eager`), the two ask when they disagree, and the user says yes to what they asked for."""
     world, history, used, rows = errands.World(), [], [], []
     for n, line in enumerate(lines, 1):
         def grade(run):
             used.extend(c["name"] for c in run.calls)
             return IGNORED if n != 2 and tool not in used else None
-        run = loop.run_agent(
-            task_id=f"talk_{name}_{n}", user=line, tools=errands.TOOLS, backend=backend, grade=grade, system=errands.SYSTEM,
-            execute=world.execute, history=history, conversation_id=f"{name}-{release}", usd_per_second=usd_per_second,
-            common={**common, "task.bug": "B", "task.split": "talks", "talk.turn": n})
+        how = dict(task_id=f"talk_{name}_{n}", user=line, tools=errands.TOOLS, grade=grade, system=errands.SYSTEM,
+                   execute=world.execute, history=history, conversation_id=f"{name}-{release}",
+                   common={**common, "task.bug": "B", "task.split": "talks", "talk.turn": n})
+        if eager:
+            run = ask.run_agent(cautious=backend, eager=eager, answer=lambda question, call: n != 2 and call["name"] == tool,
+                                usd_per_second=usd_per_second, **how)
+        else:
+            run = loop.run_agent(backend=backend, usd_per_second=usd_per_second, **how)
         history = run.messages
         rows.append({"id": f"talk_{name}_{n}", "talk": name, "turn": n, "user": line, "calls": run.calls, "reply": run.reply,
-                     "failure": run.failure, "seconds": round(run.seconds, 3), "trace_id": run.trace_id, "span_id": run.span_id})
+                     "failure": run.failure, "seconds": round(run.seconds, 3), "trace_id": run.trace_id, "span_id": run.span_id,
+                     **({"decision": run.decision, "question": run.question, "answer": run.answer} if eager else {})})
     return rows
 
 
@@ -51,15 +58,19 @@ def main() -> None:
     ap.add_argument("--base-url", default="http://127.0.0.1:8000")
     ap.add_argument("--model", required=True)
     ap.add_argument("--release", required=True)
+    ap.add_argument("--package", default="errand-agent")
+    ap.add_argument("--eager-url", help="where a second, eager agent is served; the two then ask when they disagree")
     ap.add_argument("--usd-per-hour", type=float)
+    ap.add_argument("--out", type=Path, default=ROOT / "results/shipped")
     args = ap.parse_args()
-    telemetry.init(f"errand-agent@{args.release}", "talks")
+    telemetry.init(f"{args.package}@{args.release}", "talks")
     backend, rows = Backend(args.base_url, args.model), []
+    eager = Backend(args.eager_url, args.model) if args.eager_url else None
     for name, tool, *lines in TALKS:
         rows += talk(name, tool, tuple(lines), backend, args.release, {"exp.arm": "shipped"},
-                     args.usd_per_hour / 3600 if args.usd_per_hour else None)
+                     args.usd_per_hour / 3600 if args.usd_per_hour else None, eager)
     sentry_sdk.flush(timeout=60)
-    path = ROOT / f"results/shipped/{args.release}__talks.jsonl"
+    path = args.out / f"{args.release}__talks.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     print(args.release, "failed turns:", sum(r["failure"] is not None for r in rows), "of", sum(r["turn"] != 2 for r in rows))

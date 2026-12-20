@@ -33,3 +33,12 @@ def test_one_call_answers_the_whole_conversation():
 def test_every_script_names_a_real_tool():
     assert {t for _, t, *_ in talks.TALKS} <= set(errands.REQUIRED)
     assert all(len(lines) == 3 for _, _, *lines in talks.TALKS)
+
+
+def test_two_agents_ask_and_the_user_says_yes_only_to_what_they_wanted():
+    other = CALL.replace("send_message", "place_call").replace(', "text": "Late"', "")
+    cautious = Script("Sure, sending it.", "Yes!", "Sent already.")
+    eager = Script(CALL, "Sent.", "Yes, it did.", other)
+    rows = talks.talk("x", "send_message", LINES, cautious, "1.4.0", {}, eager=eager)
+    assert [(r["decision"], r["answer"]) for r in rows] == [("ask", True), ("reply", None), ("ask", False)]
+    assert [len(r["calls"]) for r in rows] == [1, 0, 0] and not any(r["failure"] for r in rows)
