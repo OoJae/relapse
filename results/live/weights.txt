@@ -1,0 +1,2 @@
+1.1.0 fix_a seed 4: the original weights (16f89533c889)
+1.2.0 naive_b seed 4: the original weights (d5acb8548f98)

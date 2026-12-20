@@ -28,7 +28,7 @@ EXAMPLES = {     # id: (button, caption when it calls, caption when it does not)
     "live_simple_21-4-1": ("Extra spicy", "Good. The order is changed.", "It says it will. The order never changed."),
 }
 ERRANDS = {      # the same, for the everyday requests; they come first on the page
-    "errand_C39b": ("Door code", "Nobody told it the code. It made one up.", "Good. It made nothing up."),
+    "errand_C39b": ("Door code", "Nobody told it the code. It made one up.", "It made nothing up. But it still doesn't ask you for the code."),
     "errand_B19a": ("Walk with Kofi", "Good. It is in the calendar.", "It only talks. Nothing was added to the calendar."),
 }
 GAME = {         # id: why
@@ -54,10 +54,12 @@ def said(row: dict) -> dict:
 
 
 def live(path: Path) -> list[list] | None:
-    """The recorded terminal session as [seconds since the first words, text], without the carriage returns. None until it has been recorded."""
+    """The recorded terminal session as [seconds since the agent's first words, text], without the carriage returns or whatever
+    the libraries print while they load. None until it has been recorded."""
     if not path.exists():
         return None
     _, *events = map(json.loads, path.read_text().splitlines())
+    events = events[next((n for n, e in enumerate(events) if "Errand Agent" in e[2]), 0):]
     return [[round(at - events[0][0], 2), text.replace("\r", "")] for at, _, text in events]
 
 

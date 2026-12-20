@@ -49,6 +49,8 @@ def test_the_recorded_session_keeps_its_times_and_words(tmp_path):
     assert build.live(tmp_path / "session.jsonl") is None
     (tmp_path / "session.jsonl").write_text('{"version": 2}\n[0.5, "o", "you> \\u001b[0m"]\n[1.234, "o", "Hi\\r\\n"]\n')
     assert build.live(tmp_path / "session.jsonl") == [[0.0, "you> \x1b[0m"], [0.73, "Hi\n"]]
+    (tmp_path / "session.jsonl").write_text('{"version": 2}\n[0.5, "o", "[library] notice\\r\\n"]\n[2.0, "o", "Errand Agent 1.0.0"]\n[2.5, "o", "you> "]\n')
+    assert build.live(tmp_path / "session.jsonl") == [[0.0, "Errand Agent 1.0.0"], [0.5, "you> "]]
 
 
 def test_an_example_shows_only_the_changes_and_asks_when_the_two_settings_disagree():
