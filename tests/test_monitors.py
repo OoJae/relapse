@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from evals.alarm import LINE
-from sentry_ops.monitors import WINDOW, body, differences, history, running
+from sentry_ops.monitors import WINDOW, body, differences, history, our_rule, running, written
 
 
 def test_it_opens_above_the_line_and_closes_at_or_below_it():
@@ -48,6 +48,12 @@ def test_the_history_names_the_release_that_was_running():
                                              {"dateCreated": "2026-12-20T09:01:00Z", "type": "first_seen"}]}
                     return [{"shortId": "S-1", "id": "5", "firstSeen": "x", "status": "resolved", "substatus": None, "permalink": "link"}]
             return R()
-    lines = history(Client(), {"name": "Agent: acts uninvited", "projectId": "7", "id": "1"}, starts)
+    lines = written("Agent: acts uninvited", history(Client(), {"projectId": "7", "id": "1"}, starts))
     assert lines[0] == "Agent: acts uninvited: 1 issue"
     assert [line.split()[2] + " " + line.split()[4] for line in lines[2:]] == ["first_seen 1.0.0", "set_resolved 1.1.0"]
+
+
+def test_our_rule_is_worked_out_beside_it():
+    lines = our_rule([("1.0.0", {"A": .17, "B": .05}), ("1.1.0", {"A": .08, "B": .24}), ("1.2.0", {"A": .22, "B": .03}), ("1.4.0", {"A": .08, "B": .03})])
+    assert [line.split("%  ")[-1] for line in lines] == ["raise 'acts uninvited'", "raise 'ignores people', resolve 'acts uninvited'",
+                                                         "raise 'acts uninvited', resolve 'ignores people'", "resolve 'acts uninvited'"]

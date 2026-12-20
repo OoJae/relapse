@@ -32,7 +32,7 @@ or when `userMessageCount` has grown. Replies have neither exception.
 !hasHistory || userCountGrew || !seenAssistantContent.has(turn.assistantContent)
 ```
 
-The existing test "deduplicates assistant messages by exact content" would need a user message count that stays the same. I have not run Sentry's test suite
-on this change.
+Worked through by hand, the existing test "deduplicates assistant messages by exact content" still passes, because it gives no user message count. I have not
+run Sentry's test suite on this change.
 
 Seen on sentry.io on 20 December 2026, with Python SDK 3.1.0 and manual instrumentation.
