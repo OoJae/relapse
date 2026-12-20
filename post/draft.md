@@ -48,7 +48,9 @@ I measured both on 1,980 requests from a public benchmark, the [Berkeley Functio
 
 ## Demo
 
-TODO: link to the demo, cover image and video
+**[Turn the knob yourself](https://oojae.github.io/relapse/)**
+
+TODO: video
 
 The video opens with the agent running. On the demo page you can:
 
@@ -60,7 +62,7 @@ Every reading on the page is a recorded run, so it works without a model or an a
 
 ## Code
 
-TODO: link to the repo
+**[github.com/OoJae/relapse](https://github.com/OoJae/relapse)**
 
 It includes a small checker you can run on your own agent. Give it the results of your old and new versions and it tells you whether the fix is real or only a swap:
 

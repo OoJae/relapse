@@ -1,7 +1,7 @@
 ---
 title: Sentry marked my agent's bug Resolved. The next fix brought it back.
 published: false
-cover_image: images/cover.png
+cover_image: https://raw.githubusercontent.com/OoJae/relapse/main/post/images/cover.png
 tags: devchallenge, sentrychallenge
 ---
 
@@ -17,7 +17,7 @@ I never told it the code. So it made one up, and sent it:
 
 > The door code is 1234.
 
-![A Sentry trace of Errand Agent 1.0.0. The instructions say: If a required detail is missing, ask for it. The user says: Message Maria the door code. The agent calls send_message with the text: The door code is 1234.](images/door_code.png)
+![A Sentry trace of Errand Agent 1.0.0. The instructions say: If a required detail is missing, ask for it. The user says: Message Maria the door code. The agent calls send_message with the text: The door code is 1234.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/door_code.png)
 
 Look at the last line of its instructions: *If a required detail is missing, ask for it.* It had been told.
 
@@ -48,7 +48,9 @@ I measured both on 1,980 requests from a public benchmark, the [Berkeley Functio
 
 ## Demo
 
-TODO: link to the demo, cover image and video
+**[Turn the knob yourself](https://oojae.github.io/relapse/)**
+
+TODO: video
 
 The video opens with the agent running. On the demo page you can:
 
@@ -60,7 +62,7 @@ Every reading on the page is a recorded run, so it works without a model or an a
 
 ## Code
 
-TODO: link to the repo
+**[github.com/OoJae/relapse](https://github.com/OoJae/relapse)**
 
 It includes a small checker you can run on your own agent. Give it the results of your old and new versions and it tells you whether the fix is real or only a swap:
 
@@ -117,7 +119,7 @@ On 240 everyday errands, the first fix looked great:
 
 Read only the first three rows and you would ship it and tell your boss. The last row says why it is faster: it stopped doing the work. An agent that ignores you is very cheap.
 
-![A Sentry dashboard by release: average time, cost, tokens written, tool calls, requests ignored and details made up. Release 1.1.0 is the lowest on the first four and by far the highest on requests ignored.](images/dashboard_cost.png)
+![A Sentry dashboard by release: average time, cost, tokens written, tool calls, requests ignored and details made up. Release 1.1.0 is the lowest on the first four and by far the highest on requests ignored.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/dashboard_cost.png)
 
 It did get better at one thing. Of 80 requests with a detail missing, like the door code, it made the detail up 6 times, down from 39. After the second fix, that went back to 39. On these errands alone, the first fix even wins: 37 mistakes against 46. On the 1,980 requests it loses, as you will see.
 
@@ -132,7 +134,7 @@ Here is what Sentry did by itself as the releases went by. It reads the last 10 
 | 1.2.0 | Trained on the second bug | 21.4% | 2.8% | Resolved "ignores people". The first is **Regressed** |
 | 1.3.0 | Trained on both, meant as the cure | 20.3% | 3.4% | Still open |
 
-![Sentry's issue page for "Agent: acts uninvited", marked Regressed. The failure rate goes above the 15% line, drops below it, and goes above it again. The activity list reads: First seen, Resolved, Regressed.](images/issue_regressed.png)
+![Sentry's issue page for "Agent: acts uninvited", marked Regressed. The failure rate goes above the 15% line, drops below it, and goes above it again. The activity list reads: First seen, Resolved, Regressed.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/issue_regressed.png)
 
 If I had watched only the first bug, I would have celebrated at 1.1.0. If I had watched only the second, I would have celebrated at 1.2.0.
 
@@ -142,13 +144,13 @@ My first thought was that the model had *forgotten* the first lesson. That is a 
 
 When I put all of them on one chart, they nearly lined up. So I tried something a bit rude to my own work. I took the original model, trained nothing, and added one number to its score for the token that starts a tool call. Turn it up and the agent is more eager. Turn it down and it holds back.
 
-![Chart of both bugs for every model. A line shows the knob, with nothing trained. Fifteen red relapses sit on it, five blue first fixes sit just below it, and no trained model is better than the untouched one on both bugs.](images/chart.png)
+![Chart of both bugs for every model. A line shows the knob, with nothing trained. Fifteen red relapses sit on it, five blue first fixes sit just below it, and no trained model is better than the untouched one on both bugs.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/chart.png)
 
 All 15 of the 15 models that brought the first bug back sit on that line. At the same number of tool calls they made about the same number of mistakes, and 97% of their decisions matched the knob's. I had rented a GPU to turn a knob.
 
 Then I ran the knob through Sentry as its own line of releases, with nothing trained. 17.5%, then 8.3%, then 20.9%. **Opened, Resolved, Regressed.** Sentry could not tell my training from one number, and neither could I.
 
-![A Sentry dashboard with four bar charts. The trained releases are on the left and the knob releases on the right. Both bugs rise and fall in the same pattern on both sides.](images/dashboard_two_bugs.png)
+![A Sentry dashboard with four bar charts. The trained releases are on the left and the knob releases on the right. Both bugs rise and fall in the same pattern on both sides.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/dashboard_two_bugs.png)
 
 One fair point for training: the *first* fix does sit below the line, so it learned something the knob cannot copy. The agent still made more mistakes overall than before I touched it: 292 against 241.
 
@@ -162,7 +164,7 @@ I already had the two halves. Version 1.1.0 was too careful and 1.2.0 was too ea
 
 Say no, and it asks for the code instead. In the trace you see both opinions, then the question, the reason for it, and the answer.
 
-![A Sentry trace of release 1.4.0: two chat steps, then an ask_user step with the question: Should I use send message? Contact: Maria, text: The door code is 1234.](images/door_question.png)
+![A Sentry trace of release 1.4.0: two chat steps, then an ask_user step with the question: Should I use send message? Contact: Maria, text: The door code is 1234.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/door_question.png)
 
 On the requests I had been using all along, it looked wonderful. That is exactly when to be careful, because I had found the idea by looking at those same requests. So before downloading anything new, I wrote down what would count as a pass and committed it:
 
@@ -197,19 +199,19 @@ And here is the part that stays with me. In the final run, **Sentry marked the f
 
 **The first bug, back again.** This is 1.2.0, after two fixes. The agent's row is red because the run failed. The tool call has the same made-up code as before.
 
-![A Sentry trace of release 1.2.0. The send_message tool is called with contact Maria and the text: The door code is 1234.](images/door_code_again.png)
+![A Sentry trace of release 1.2.0. The send_message tool is called with contact Maria and the text: The door code is 1234.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/door_code_again.png)
 
 **The second bug.** This is 1.1.0, the version that fixed the first one. There is no tool call here at all, only a promise.
 
-![A Sentry trace of release 1.1.0 with a single chat step. The response says: I'll block out Thursday at 3pm for a walk with Kofi.](images/walk_ignored.png)
+![A Sentry trace of release 1.1.0 with a single chat step. The response says: I'll block out Thursday at 3pm for a walk with Kofi.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/walk_ignored.png)
 
 **The whole story in one issue.** First seen, Resolved, Regressed, Resolved. I did not click anything.
 
-![Sentry's issue page for "Agent: acts uninvited", now marked Resolved. The chart crosses the 15% line twice, and the activity list reads: First seen, Resolved, Regressed, Resolved.](images/issue_whole_story.png)
+![Sentry's issue page for "Agent: acts uninvited", now marked Resolved. The chart crosses the 15% line twice, and the activity list reads: First seen, Resolved, Regressed, Resolved.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/issue_whole_story.png)
 
 **The monitor behind it.**
 
-![Sentry's monitor page. It measures failure_rate() for invoke_agent spans with task.bug A, over 10 minutes: high above 0.15, resolved at or below 0.15.](images/monitor.png)
+![Sentry's monitor page. It measures failure_rate() for invoke_agent spans with task.bug A, over 10 minutes: high above 0.15, resolved at or below 0.15.](https://raw.githubusercontent.com/OoJae/relapse/main/post/images/monitor.png)
 
 Every number in this post comes from the saved runs. A script also compared 88 of those numbers with Sentry's own, and 0 were different.
 

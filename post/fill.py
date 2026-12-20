@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+IMAGES = "https://raw.githubusercontent.com/OoJae/relapse/main/post/images/"
 sys.path.insert(0, str(ROOT))
 
 from evals import ask_first as ask, dial as D  # noqa: E402
@@ -118,6 +119,7 @@ def main() -> None:
     if missing or typed:
         raise SystemExit(f"no source for: {missing}\ntyped by hand: {typed}")
     text = re.sub(r"\{\{(\w+)\}\}", lambda m: slots[m[1]], draft)
+    text = re.sub(r"(?<=\()images/|(?<=cover_image: )images/", IMAGES, text)  # DEV needs full addresses
     (ROOT / "post/post.md").write_text(text)
     body = re.sub(r"```.*?```", "", text, flags=re.S)
     print(f"post/post.md: {len(body.split()):,} words, {len(set(re.findall(r'{{(\w+)}}', draft)))} numbers filled in, TODO left: {text.count('TODO')}")
