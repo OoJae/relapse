@@ -91,7 +91,6 @@ release() {   # release VERSION AGENT_ARM AGENT_PORT KNOB_ARM KNOB_OPTIONS...
   both $a $k
   people "$version" "$arm" "$port"
 }
-rm -f $OUT/times.txt
 release 1.0.0 base    8000 dial+0 --call-bias=0
 release 1.1.0 fix_a   8001 dial-8 --call-bias=-8
 release 1.2.0 naive_b 8002 dial+4 --call-bias=4

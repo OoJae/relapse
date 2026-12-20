@@ -189,3 +189,12 @@ post says so and 1.4.0 is shown as a failed fix.
 Until now our script worked out the rates and raised the error. For the final run, two Sentry metric monitors watch the traces and raise it
 themselves: the failure rate of each bug, at the same 15% line. A monitor closes when the rate is back under 15%, which is simpler than our own rule
 (half of the rate at opening). Our rule stays as a cross-check. The results of both are reported, whether or not they agree.
+
+**Settled by a dry run with made-up data, before the final run** (results/shipped/monitor_dry_run.txt). Three pretend releases failed 17%, 8% and 22% of the
+time. The monitor opened an issue, resolved it, and reopened the same issue as Regressed, with no help from us. Sentry's code gives the limit: if
+the bug stays away for more than 24 hours, the monitor opens a new issue instead. So in the final run:
+
+- our script raises, resolves and reopens nothing in Sentry. It only works out what our own rule would have done, to compare;
+- each monitor looks back over 10 minutes. Each release gets its 1,980 requests spread over 6.5 minutes, in one fixed shuffled order (seed 0), with 3 to
+  5 minutes between releases. Those numbers were chosen by replaying results we already had, so that small early samples do not cross the line by luck;
+- the trained releases use the original seed 4 weights, checked by fingerprint, instead of retrained copies.
