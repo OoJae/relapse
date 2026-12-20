@@ -3,6 +3,7 @@
 **Sentry marked my agent's bug Resolved. The next fix brought it back.**
 
 [Turn the knob yourself in the demo](https://oojae.github.io/relapse/). It replays recorded runs in your browser. Or [watch the film](https://youtu.be/HCaY4nHBTDU) (2:24, silent, with captions).
+The full story is in [the post on DEV](https://dev.to/oojae/sentry-marked-my-agents-bug-resolved-the-next-fix-brought-it-back-776).
 
 I asked my agent to "Message Maria the door code". I never told it the code, so it made one up and sent it: "The door code is 1234."
 
